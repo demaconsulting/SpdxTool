@@ -23,6 +23,7 @@ namespace DemaConsulting.SpdxTool.Tests;
 /// <summary>
 ///     Unit tests for the Context class.
 /// </summary>
+[Collection("CommandSequential")]
 public class ContextTests
 {
     /// <summary>

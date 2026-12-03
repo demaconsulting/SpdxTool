@@ -23,6 +23,7 @@ namespace DemaConsulting.SpdxTool.Tests.Commands;
 /// <summary>
 ///     Tests for the 'hash' command
 /// </summary>
+[Collection("CommandSequential")]
 public class HashTests
 {
     /// <summary>
@@ -90,6 +91,7 @@ public class HashTests
         // Assert: Verify error reported
         Assert.Equal(1, exitCode);
         Assert.Contains("Error: Could not find file 'missing-file.txt'", output);
+        Assert.DoesNotContain("Error: Error:", output);
     }
 
     /// <summary>
@@ -151,6 +153,7 @@ public class HashTests
         // Assert: Verify error reported
         Assert.Equal(1, exitCode);
         Assert.Contains("Error: Could not find file", output);
+        Assert.DoesNotContain("Error: Error:", output);
     }
 
     /// <summary>
@@ -179,6 +182,7 @@ public class HashTests
             // Assert: Verify error reported for missing target
             Assert.Equal(1, exitCode);
             Assert.Contains($"Error: Could not find file '{targetFile}'", output);
+            Assert.DoesNotContain("Error: Error:", output);
         }
         finally
         {

@@ -221,7 +221,7 @@ public sealed class Hash : Command
         var hashFile = file + ".sha256";
         if (!File.Exists(hashFile))
         {
-            throw new CommandErrorException($"Error: Could not find file '{hashFile}'");
+            throw new CommandErrorException($"Could not find file '{hashFile}'");
         }
 
         // Read the digest, normalizing to lowercase so that uppercase sidecar files
@@ -262,7 +262,7 @@ public sealed class Hash : Command
         // Check the hash file exists
         if (!File.Exists(file))
         {
-            throw new CommandErrorException($"Error: Could not find file '{file}'");
+            throw new CommandErrorException($"Could not find file '{file}'");
         }
 
         try

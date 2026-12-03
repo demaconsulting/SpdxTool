@@ -25,10 +25,12 @@ namespace DemaConsulting.SpdxTool.Tests.Commands;
 
 /// <summary>
 ///     xUnit v3 collection definition that runs, one at a time and never in parallel with other tests,
-///     every test class that touches process-wide state: command tests that write fixed-name files
-///     ("spdx.json", "workflow.yaml") to the working directory or set environment variables, the
-///     self-test classes that change the current directory to <c>validate.tmp</c>, and the classes that
-///     replace <c>Console.Out</c> (<see cref="ProgramTests"/> and the self-test tests).
+///     every test class that touches process-wide state: classes that read or write files relative to
+///     the current directory (command, log, integration, and SPDX helper tests), set environment
+///     variables, change the current directory (the self-test classes, through <c>validate.tmp</c>), or
+///     write to or replace <c>Console.Out</c> in-process (<see cref="ProgramTests"/>,
+///     <see cref="ContextTests"/>, and the self-test tests). Classes that only start the tool out of
+///     process without fixed relative paths, or touch none of this state, stay outside it.
 /// </summary>
 [CollectionDefinition("CommandSequential", DisableParallelization = true)]
 public class CommandSequentialCollection { }

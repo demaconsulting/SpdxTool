@@ -28,6 +28,7 @@ namespace DemaConsulting.SpdxTool.Tests.Spdx;
 /// <summary>
 ///     Tests for the <see cref="DemaConsulting.SpdxTool.Spdx.SpdxHelpers"/> class.
 /// </summary>
+[Collection("CommandSequential")]
 public class SpdxHelpersTests
 {
     /// <summary>

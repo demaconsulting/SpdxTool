@@ -27,6 +27,7 @@ namespace DemaConsulting.SpdxTool.Tests;
 /// <summary>
 ///     Integration tests for the self-validation feature.
 /// </summary>
+[Collection("CommandSequential")]
 public class IntegrationTests
 {
     /// <summary>
@@ -434,6 +435,7 @@ public class IntegrationTests
             // Assert
             Assert.Equal(1, exitCode);
             Assert.Contains("Error: Failed to write results file:", output);
+            Assert.DoesNotContain("Error: Error:", output);
         }
         finally
         {

@@ -285,6 +285,7 @@ public class SelfTestTests
             // Assert
             Assert.Equal(1, exitCode);
             Assert.Contains("Error: Failed to write results file:", output);
+            Assert.DoesNotContain("Error: Error:", output);
         }
         finally
         {
