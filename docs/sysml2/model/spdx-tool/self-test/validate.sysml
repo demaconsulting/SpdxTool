@@ -1,5 +1,6 @@
 package SpdxTool_SelfTestValidate {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_PathHelpers::*;
 
     part def SelfTestValidate {
         doc /* Self-validation orchestrator that runs every step, prints a summary, and optionally writes TRX or JUnit results (the SelfTest/Validate class). */
@@ -14,4 +15,7 @@ package SpdxTool_SelfTestValidate {
 
     // Collects step outcomes in a TestResults collection and serializes it to TRX or JUnit
     dependency SelfTestValidate to OtsDependencies::TestResults;
+
+    // Creates the folder of the results file through PathHelpers before writing it
+    dependency SelfTestValidate to PathHelpers;
 }

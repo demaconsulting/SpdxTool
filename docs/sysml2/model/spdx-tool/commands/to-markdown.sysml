@@ -1,5 +1,6 @@
 package SpdxTool_ToMarkdown {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_PathHelpers::*;
 
     part def ToMarkdown {
         doc /* Command that writes a Markdown summary of an SPDX document. */
@@ -16,4 +17,7 @@ package SpdxTool_ToMarkdown {
     // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
     dependency ToMarkdown to OtsDependencies::SpdxModel;
     dependency ToMarkdown to OtsDependencies::YamlDotNet;
+
+    // Creates the folder of the Markdown file through PathHelpers before writing it
+    dependency ToMarkdown to PathHelpers;
 }

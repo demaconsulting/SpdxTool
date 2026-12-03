@@ -1,5 +1,6 @@
 package SpdxTool_RunWorkflow {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_PathHelpers::*;
 
     part def RunWorkflow {
         doc /* Command that executes a parameterized multi-step workflow from a YAML file, URL, or NuGet package. */
@@ -16,4 +17,7 @@ package SpdxTool_RunWorkflow {
     // Parses workflow files with YamlDotNet and fetches NuGet-hosted workflows through NuGet.Caching
     dependency RunWorkflow to OtsDependencies::YamlDotNet;
     dependency RunWorkflow to OtsDependencies::NuGetCaching;
+
+    // Resolves NuGet-embedded workflow file paths through PathHelpers to block path traversal
+    dependency RunWorkflow to PathHelpers;
 }
