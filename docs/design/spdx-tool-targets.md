@@ -67,15 +67,9 @@ the SBOM JSON file inside the temporarily unzipped NuGet package directory.
 
 - **DemaConsulting.SpdxTool**: provides the `spdx-tool` CLI process invoked to perform SBOM
   decoration — companion system in this repository
-- **Microsoft.Sbom.Targets** (OTS tool): the project file of this system references it directly as
-  a private build-time package (`PrivateAssets="All"`) to generate the SBOM of the published
-  `DemaConsulting.SpdxTool.Targets` package. `PrivateAssets` stops the reference flowing to
-  consumers, so it is neither shipped nor a dependency of the package; consuming projects supply
-  their own reference, as described under *Microsoft.Sbom.Targets Ordering* in External Interfaces.
-  It is modeled as a part of the `Toolchain`; see *Microsoft.Sbom.Targets* in the OTS integration
-  design
 
-The system uses no runtime OTS items or Shared Packages.
+The system uses no runtime OTS items or Shared Packages. The OTS tool it is built with is
+described under Design Constraints.
 
 ## Risk Control Measures
 
@@ -109,3 +103,9 @@ flowchart TD
   the `build` targets from `buildMultiTargeting`.
 - The system requires only MSBuild built-in tasks (`Exec`, `Unzip`, `ZipDirectory`, `Delete`,
   `RemoveDir`, `Error`, `Message`) and does not require additional MSBuild extension packages.
+- The build of the system uses the OTS tool `Microsoft.Sbom.Targets`, part of the `Toolchain`: the
+  project file references it directly as a private build-time package (`PrivateAssets="All"`) to
+  generate the SBOM of the published `DemaConsulting.SpdxTool.Targets` package. `PrivateAssets`
+  stops the reference flowing to consumers, so it is neither shipped nor a dependency of the
+  package; consuming projects supply their own reference (see *Microsoft.Sbom.Targets Ordering* in
+  External Interfaces, and *Microsoft.Sbom.Targets* in the OTS integration design).
