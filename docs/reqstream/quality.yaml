@@ -68,6 +68,17 @@ sections:
           - SpdxTool-OTS-SonarMark-MarkdownReport
           - SpdxTool-OTS-SonarScanner-Analysis
 
+      - id: SpdxTool-Quality-SbomGeneration
+        title: The repository shall rely on Microsoft.Sbom.Targets to generate the SBOM of each published package.
+        tags: [quality]
+        justification: |
+          Each published NuGet package carries an SPDX SBOM generated during dotnet pack
+          by Microsoft.Sbom.Targets, a private build-time package reference that never
+          ships. This grouping requirement links that OTS requirement to the quality root
+          so it participates in orphan detection.
+        children:
+          - SpdxTool-OTS-SbomTargets-Generation
+
       - id: SpdxTool-Quality-ArchitectureTraceability
         title: >-
           The project's software structure shall be modeled, validated, and

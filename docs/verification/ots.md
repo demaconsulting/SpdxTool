@@ -28,6 +28,8 @@ the unit requirements that rely on it.
   metadata and text, and that SysML2Tools rendered every design view to SVG.
 - **Analysis submission**: SonarScanner has no self-validation; FileAssert checks after its `end`
   step that it recorded the analysis task it submitted to SonarCloud.
+- **SBOM generation**: Microsoft.Sbom.Targets has no self-validation; the Targets tests pack
+  fixture projects that use it and assert that each packed `.nupkg` contains the SBOM manifest.
 - **Test execution**: xUnit is verified through the passing tests it executes; if xUnit were
   non-functional, those tests could not pass.
 
