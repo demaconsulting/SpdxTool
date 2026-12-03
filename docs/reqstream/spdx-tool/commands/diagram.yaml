@@ -20,6 +20,7 @@ sections:
                   - SpdxTool-Commands-Diagram-UnspecifiedVersion
                   - SpdxTool-Commands-Diagram-Validate
                   - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-Commands-Diagram-OutputFolder
                 tests:
                   - Diagram_Run_ValidSpdxFile_GeneratesDiagram
                   - Diagram_Run_WithToolsOption_GeneratesDiagramWithTools
@@ -87,3 +88,17 @@ sections:
                   - Diagram_Run_MissingSpdxInput_ReportsError
                   - Diagram_Run_MissingMermaidInput_ReportsError
                   - Diagram_Run_InvalidToolsInput_ReportsError
+
+              - id: SpdxTool-Commands-Diagram-OutputFolder
+                title: >-
+                  The diagram command shall create the missing folder of the mermaid file, and report an error
+                  when the folder cannot be created or the file cannot be written.
+                tags:
+                  - spdx
+                justification: |
+                  Users and pipelines direct generated diagrams into folders that a later step collects; a
+                  missing folder must not make the command fail, and a folder that cannot be created must be
+                  reported as an error rather than a stack trace.
+                tests:
+                  - Diagram_GenerateDiagram_MissingOutputFolder_CreatesFolder
+                  - Diagram_GenerateDiagram_OutputFolderIsFile_ThrowsCommandErrorException

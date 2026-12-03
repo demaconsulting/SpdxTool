@@ -237,4 +237,101 @@ public class PathHelpersTests
         Assert.Throws<ArgumentNullException>(() =>
             PathHelpers.SafePathCombine("/home/user/project", null!));
     }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory creates every missing folder of an output file path.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder()
+    {
+        // Arrange: an output path two folders below a fresh temporary folder
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-ph-{Guid.NewGuid():N}");
+        var filePath = Path.Join(root, "a", "b", "output.txt");
+
+        try
+        {
+            // Act
+            PathHelpers.CreateParentDirectory(filePath);
+
+            // Assert: the folder exists and the file itself was not created
+            Assert.True(Directory.Exists(Path.Join(root, "a", "b")));
+            Assert.False(File.Exists(filePath));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory leaves an existing folder and its contents unchanged.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents()
+    {
+        // Arrange: an existing folder holding a file
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-ph-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var existing = Path.Join(root, "existing.txt");
+        File.WriteAllText(existing, "content");
+
+        try
+        {
+            // Act
+            PathHelpers.CreateParentDirectory(Path.Join(root, "output.txt"));
+
+            // Assert: the existing file is untouched
+            Assert.Equal("content", File.ReadAllText(existing));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws IOException when a file has the folder's name.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException()
+    {
+        // Arrange: a file standing where the output folder would be
+        var blocker = Path.Join(Path.GetTempPath(), $"spdxtool-ph-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act / Assert
+            Assert.ThrowsAny<IOException>(
+                () => PathHelpers.CreateParentDirectory(Path.Join(blocker, "output.txt")));
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory rejects a null path.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException()
+    {
+        // Act / Assert
+        Assert.Throws<ArgumentNullException>(() => PathHelpers.CreateParentDirectory(null!));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory rejects an empty or blank path.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException()
+    {
+        // Act / Assert
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory(""));
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory("   "));
+    }
 }

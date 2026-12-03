@@ -54,3 +54,8 @@ empty in a workflow step. This scenario is tested by `ToMarkdown_Run_YamlWhitesp
 
 **YamlNonPositiveDepth**: the unit throws a YAML exception when the depth input is non-positive in
 a workflow step. This scenario is tested by `ToMarkdown_Run_YamlNonPositiveDepth_ThrowsException`.
+
+**Output folder**: the Markdown file is written into a folder that does not exist yet, and a folder
+blocked by a file is reported as a command error. This scenario is tested by
+`ToMarkdown_GenerateSummaryMarkdown_MissingOutputFolder_CreatesFolder` and
+`ToMarkdown_GenerateSummaryMarkdown_OutputFolderIsFile_ThrowsCommandErrorException`.

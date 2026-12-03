@@ -41,7 +41,7 @@ command. The commands are listed in [[commands]].
 | `-v`, `--version` | Print only the version. |
 | `-?`, `-h`, `--help` | Print the usage text. |
 | `-s`, `--silent` | Hide console output. Errors still set exit code 1. |
-| `-l`, `--log <file>` | Also write the output to a file. |
+| `-l`, `--log <file>` | Also write the output to a file. A missing folder is created. |
 | `--validate` | Run the self-tests; see [[self-validation]]. |
 | `-r`, `--result <file>` | Write the self-test results as `.trx` or `.xml`. |
 | `--depth <level>` | Heading level of the self-test report; default 1. |
@@ -54,10 +54,13 @@ with its name and version, then handles the first of `--help`,
 The command that [[#silent-log]] prints writes its output to the log file
 only.
 
-**Errors.** An option without its value, a `--depth` that is not a
+**Errors.** An option without its value (another option, as in
+`--log --silent`, is not a value), a `--depth` that is not a
 non-negative integer, or a log file that cannot be created prints
 `Error: ...` and exits 1, even with `--silent`, and never reaches the log
-file. The command that [[#missing-value]] prints shows this. An unknown
+file. The command that [[#missing-value]] prints shows this. Errors
+found later, such as a results file that cannot be written, follow
+`--silent` and `--log`, and also exit 1. An unknown
 option counts as the command, so it is reported as `Unknown command`.
 
 **Help.** `help` is a command, not an option, and must be the first

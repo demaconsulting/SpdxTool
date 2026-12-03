@@ -86,6 +86,7 @@ printed and never reach the log file.
 - `Unknown help card`: the topic does not exist. The message lists the
   topics. The command that [[#unknown-topic]] prints shows the error.
 
-**Unexpected errors.** Some failures, such as a file that is not valid
-JSON or an unknown relationship type, print the full exception text
-instead of `Error: ...`. They also exit 1.
+**Unexpected errors.** Failures in files and data, such as a file that
+is not valid JSON or a folder that cannot be created, print
+`Error: ...`. Any other failure prints the full exception text instead.
+It also exits 1.

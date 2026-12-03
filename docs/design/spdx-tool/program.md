@@ -23,15 +23,15 @@ runs it, and returns the process exit code.
 
 - *Parameters*: `string[] args` — raw command-line arguments.
 - *Returns*: `int` — the exit code: for the `help` command, the exit code of HelpCommand (see
-  *Help Command* in the system design); otherwise 0 (no errors) or 1 (errors recorded or
-  uncaught InvalidOperationException).
+  *Help Command* in the system design); otherwise 0 (no errors) or 1 (errors recorded or an
+  expected failure, see `IsExpectedError`).
 - *Preconditions*: None.
-- *Post-conditions*: Unhandled non-InvalidOperationException exceptions are re-thrown after
-  printing.
+- *Post-conditions*: Exceptions that are not expected failures are re-thrown after printing.
 - *Remarks*: Main first calls `HelpCommand.Default.TryRun(args, out exitCode)`; when the help
   command answers, Main returns its exit code without creating a Context, so no banner is printed
-  and `--silent` and `--log` do not apply. InvalidOperationException from Context.Create (e.g.,
-  missing argument, invalid depth) is caught and reported as 'Error: {message}' with exit code 1.
+  and `--silent` and `--log` do not apply. An expected failure (`IsExpectedError`), such as the
+  InvalidOperationException from Context.Create for a missing argument or invalid depth, is caught and
+  reported as 'Error: {message}' with exit code 1.
   All other unhandled exceptions are reported and re-thrown. Otherwise Main returns
   context.ExitCode (1 if any errors were recorded, 0 otherwise).
 
@@ -46,6 +46,16 @@ self-validation, or command execution based on Context flags.
 - *Remarks*: Each call to context.WriteError increments the error counter; the caller should
   check context.ExitCode after Run returns to determine whether any errors occurred.
 
+**IsExpectedError(Exception)**: Classifies an exception as an expected failure that comes from
+what the user supplied.
+
+- *Parameters*: `Exception ex` — the exception to classify. Must not be null.
+- *Returns*: `bool` — true for ArgumentException, InvalidOperationException, IOException (and
+  subclasses), UnauthorizedAccessException, NotSupportedException, FormatException,
+  InvalidDataException, JsonException, YamlException, and HttpRequestException; otherwise false.
+- *Preconditions*: None.
+- *Post-conditions*: None; stateless and thread-safe.
+
 **PrintUsage(Context)**: Writes usage information to the context output.
 
 - *Parameters*: `Context context` — execution context.
@@ -57,14 +67,15 @@ self-validation, or command execution based on Context flags.
 
 ### Error Handling
 
-- **InvalidOperationException**: caught in Main; message is printed to console in red and Main
-  returns exit code 1.
-- **Exception** (non-InvalidOperationException): caught in Main; the exception message (not
+- **Expected failures** (`IsExpectedError`): caught in Main; message is printed to console in red
+  as `Error: {message}` and Main returns exit code 1.
+- **Exception** (any other): caught in Main; the exception message (not
   stack trace) is printed to console in red and then re-thrown.
 - **CommandUsageException**: caught in Run; message is printed via context.WriteError and usage
   information is printed.
 - **CommandErrorException**: caught in Run; message is printed via context.WriteError.
-- **Exception** (in Run): caught; full exception text printed via context.WriteError.
+- **Expected failures** (in Run): caught; `Error: {message}` printed via context.WriteError.
+- **Exception** (any other, in Run): caught; full exception text printed via context.WriteError.
 
 ### Dependencies
 

@@ -112,3 +112,14 @@ exit code 0 and without the banner. This scenario is tested by
 scratch folder that holds the example SPDX documents, gives the exit code and output fragments that
 its card states, and at least one command example exists. This scenario is tested by
 `SpdxTool_HelpExamples_AllCommandExamples_GiveStatedResults`.
+
+**Error reporting**: an option given as the value of `--log`, and a log folder that cannot be
+created, are reported as `Error:` messages with exit code 1. This scenario is tested by
+`SpdxTool_LogFlag_FollowedByOption_ReportsMissingValue` and
+`SpdxTool_LogFlag_FolderCannotBeCreated_ReportsError`.
+
+**Output folders**: the log and result files are written into folders that do not exist yet, and
+a result folder that cannot be created is reported as an error with exit code 1. This scenario is
+tested by `SpdxTool_OutputFiles_MissingFolder_CreatesFolders`,
+`SpdxTool_LogFlag_FolderCannotBeCreated_ReportsError`, and
+`SpdxTool_ResultFlag_FolderCannotBeCreated_ReportsError`.

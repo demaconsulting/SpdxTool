@@ -25,6 +25,10 @@ namespace DemaConsulting.SpdxTool.Tests;
 /// <summary>
 ///     Unit tests for the Program class.
 /// </summary>
+/// <remarks>
+///     Belongs to the <c>CommandSequential</c> collection because its tests replace <c>Console.Out</c>.
+/// </remarks>
+[Collection("CommandSequential")]
 public partial class ProgramTests
 {
     /// <summary>
@@ -163,5 +167,98 @@ public partial class ProgramTests
         var output = writer.ToString();
         Assert.Contains("Error: Missing arguments", output);
         Assert.Contains("Usage: spdx-tool", output);
+    }
+
+    /// <summary>
+    ///     Runs Program.Main and captures its console output.
+    /// </summary>
+    /// <param name="args">Command-line arguments for Program.Main.</param>
+    /// <param name="output">The captured console output.</param>
+    /// <returns>The exit code returned by Program.Main.</returns>
+    private static int RunMain(string[] args, out string output)
+    {
+        var originalOut = Console.Out;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        try
+        {
+            return Program.Main(args);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            output = writer.ToString();
+        }
+    }
+
+    /// <summary>
+    ///     Test that Program.Main reports a log folder that cannot be created as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a file standing where the log folder would be
+        var blocker = Path.Join(Path.GetTempPath(), $"spdxtool-prog-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act
+            var exitCode = RunMain(["--log", Path.Join(blocker, "output.log"), "--version"], out var output);
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Cannot create log file", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Program.Main reports an option given as the value of --log as a missing value.
+    /// </summary>
+    [Fact]
+    public void Program_Main_LogFlagFollowedByOption_ReportsMissingValue()
+    {
+        // Act
+        var exitCode = RunMain(["--log", "--silent"], out var output);
+
+        // Assert: no file named --silent is created, and the error names the missing value
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Missing log output filename", output);
+        Assert.False(File.Exists("--silent"));
+    }
+
+    /// <summary>
+    ///     Test that IsExpectedError classifies argument, file, and data failures as expected.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_ExpectedFailure_ReturnsTrue()
+    {
+        // Assert: each failure type that comes from user input is expected
+        Assert.True(Program.IsExpectedError(new ArgumentException("bad")));
+        Assert.True(Program.IsExpectedError(new InvalidOperationException("bad")));
+        Assert.True(Program.IsExpectedError(new IOException("bad")));
+        Assert.True(Program.IsExpectedError(new FileNotFoundException("bad")));
+        Assert.True(Program.IsExpectedError(new UnauthorizedAccessException("bad")));
+        Assert.True(Program.IsExpectedError(new NotSupportedException("bad")));
+        Assert.True(Program.IsExpectedError(new FormatException("bad")));
+        Assert.True(Program.IsExpectedError(new InvalidDataException("bad")));
+        Assert.True(Program.IsExpectedError(new System.Text.Json.JsonException("bad")));
+        Assert.True(Program.IsExpectedError(new YamlDotNet.Core.YamlException("bad")));
+        Assert.True(Program.IsExpectedError(new HttpRequestException("bad")));
+    }
+
+    /// <summary>
+    ///     Test that IsExpectedError does not classify programming errors as expected.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UnexpectedFailure_ReturnsFalse()
+    {
+        // Assert: defects are not expected failures
+        Assert.False(Program.IsExpectedError(new NullReferenceException("bad")));
+        Assert.False(Program.IsExpectedError(new IndexOutOfRangeException("bad")));
     }
 }

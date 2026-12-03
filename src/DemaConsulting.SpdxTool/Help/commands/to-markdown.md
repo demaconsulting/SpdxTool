@@ -33,7 +33,8 @@ As a workflow step:
 
 The title defaults to `SPDX Document` and the heading level of the title
 to 2; the sections are one level deeper. The depth must be 1 or more.
-The command that [[#summary]] prints writes `### Example SBOM`.
+The command that [[#summary]] prints writes `### Example SBOM`. A missing
+folder of the Markdown file is created.
 
 **Content.** A table of the file name, document name, the numbers of
 files, packages, and relationships, the creation time, and the creators,

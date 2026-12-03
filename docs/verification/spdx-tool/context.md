@@ -57,3 +57,15 @@ InvalidOperationException. This scenario is exercised by
 
 **DefaultDepth**: Context defaults the depth to 1 when no `--depth` flag is supplied. This
 scenario is exercised by `Context_Create_NoDepthFlag_DefaultsDepthToOne`.
+
+**Log file folder**: a log file in a missing folder is written after the folder is created, and a
+folder blocked by a file raises `InvalidOperationException`. This scenario is tested by
+`Context_Create_LogFlag_MissingFolder_CreatesLogFile` and
+`Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException`.
+
+**Missing option value**: an option that takes a value is rejected when the value is missing or is
+another option of the tool, while a value that only starts with `-` is accepted. This scenario is
+tested by `Context_Create_WithLogFlagMissingFilename_ThrowsInvalidOperationException`,
+`Context_Create_LogFlag_FollowedByOption_ThrowsInvalidOperationException`,
+`Context_Create_ResultFlag_FollowedByOption_ThrowsInvalidOperationException`, and
+`Context_Create_ResultFlag_DashPrefixedValue_SetsValidationFile`.

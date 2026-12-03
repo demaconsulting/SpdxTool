@@ -144,7 +144,7 @@ reviews:
       - docs/design/spdx-tool/self-test.md
       - docs/verification/spdx-tool/self-test.md
       - test/DemaConsulting.SpdxTool.Tests/SelfTest/SelfTestTests.cs
-      - test/DemaConsulting.SpdxTool.Tests/SelfTest/SelfTestValidationCollection.cs
+      - test/DemaConsulting.SpdxTool.Tests/Commands/CommandSequentialCollection.cs
 
   # Subsystem review for Utility
   - id: SpdxTool-Utility

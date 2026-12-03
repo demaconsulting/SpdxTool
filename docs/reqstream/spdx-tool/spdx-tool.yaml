@@ -119,6 +119,42 @@ sections:
               - SpdxTool_Log_ShortFlag_WritesOutputToFile
               - SpdxTool_Log_LongFlag_WritesOutputToFile
 
+          - id: SpdxTool-Command-ErrorReporting
+            title: >-
+              The tool shall report an expected failure, such as an option without its value or a file that
+              cannot be written, as an `Error:` message with exit code 1 instead of crashing.
+            tags:
+              - system
+              - cli
+            justification: |
+              A one-line message that names the problem lets users correct their input, and exit code 1
+              lets CI/CD pipelines detect the failure. A stack trace or a runtime crash code hides the cause
+              and looks like a defect in the tool.
+            children:
+              - SpdxTool-Program-ExpectedErrors
+              - SpdxTool-Context-MissingOptionValue
+            tests:
+              - SpdxTool_LogFlag_FollowedByOption_ReportsMissingValue
+              - SpdxTool_LogFlag_FolderCannotBeCreated_ReportsError
+
+          - id: SpdxTool-Command-OutputFolder
+            title: >-
+              The tool shall create the missing folder of a log, result, diagram, or Markdown file before
+              writing it, and report an error with exit code 1 when the folder cannot be created.
+            tags:
+              - system
+              - cli
+            justification: |
+              Users and CI pipelines commonly direct output into a folder that a later step collects, such
+              as `artifacts/logs/`. Creating the folder is the conventional behavior of command-line tools;
+              failing with an unhandled exception would lose the run's evidence.
+            children:
+              - SpdxTool-Utility-OutputFolder
+            tests:
+              - SpdxTool_OutputFiles_MissingFolder_CreatesFolders
+              - SpdxTool_LogFlag_FolderCannotBeCreated_ReportsError
+              - SpdxTool_ResultFlag_FolderCannotBeCreated_ReportsError
+
           - id: SpdxTool-Command-Validate
             title: The tool shall perform self-validation when invoked with the --validate flag.
             tags:

@@ -12,7 +12,7 @@ spdx-tool [options] <command> [arguments]
 
 - `-h, -?, --help` — Show help message and exit
 - `-v, --version` — Show version information and exit
-- `-l, --log <log-file>` — Log output to file
+- `-l, --log <log-file>` — Log output to file (a missing folder is created)
 - `-s, --silent` — Silence console output
 - `--validate` — Perform self-validation
 - `-r, --result <file>` — Self-validation result file (`.trx` TRX format or `.xml` JUnit XML format,
@@ -20,6 +20,13 @@ spdx-tool [options] <command> [arguments]
 - `--depth <level>` — Self-validation report depth level
 
 The usage text that `--help` prints ends with a pointer to the built-in help.
+
+The folder of every output file (log, result, diagram, and Markdown files) is created when it does
+not exist. Errors in the options, such as a missing value (another option, as in `--log --silent`,
+is not a value) or a log file that cannot be created, are found before `--silent` and `--log` take
+effect, so they are always printed and never logged. Every later error, such as a result file that
+cannot be written, is hidden by `--silent` and recorded by `--log`. Both kinds print `Error: ...`
+and exit with code 1.
 
 ## Built-in Help
 

@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Globalization;
 using System.Runtime.InteropServices;
 using DemaConsulting.SpdxTool.Utility;
 using DemaConsulting.TestResults;
@@ -69,29 +70,16 @@ public static class Validate
     ///     <see cref="WriteResultsFile"/>.
     /// </remarks>
     /// <exception cref="System.IO.IOException">
-    ///     Propagated from individual step classes or <see cref="WriteResultsFile"/> when file I/O
-    ///     operations fail.
+    ///     Propagated from individual step classes when file I/O operations fail.
     /// </exception>
     /// <exception cref="UnauthorizedAccessException">
-    ///     Propagated from individual step classes or <see cref="WriteResultsFile"/> when the process
-    ///     lacks write permission for the working or results directory.
+    ///     Propagated from individual step classes when the process lacks write permission for the
+    ///     working directory.
     /// </exception>
     public static void Run(Context context)
     {
         // Write validation header
-        context.WriteLine(
-            $"""
-             {new string('#', context.Depth)} DemaConsulting.SpdxTool
-
-             | Information         | Value                                              |
-             | :------------------ | :------------------------------------------------- |
-             | SpdxTool Version    | {Program.Version,-50} |
-             | Machine Name        | {Environment.MachineName,-50} |
-             | OS Version          | {RuntimeInformation.OSDescription,-50} |
-             | DotNet Runtime      | {Environment.Version,-50} |
-             | Time Stamp          | {DateTime.UtcNow,-50:u} |
-
-             """);
+        WriteHeader(context);
 
         var results = new TestResults.TestResults
         {
@@ -144,6 +132,55 @@ public static class Validate
     }
 
     /// <summary>
+    ///     Minimum width of the name column of the validation information table.
+    /// </summary>
+    private const int MinimumNameWidth = 19;
+
+    /// <summary>
+    ///     Minimum width of the value column of the validation information table.
+    /// </summary>
+    /// <remarks>
+    ///     Typical values fit in 50 characters; a longer value (for example a long Linux OS
+    ///     description) widens the whole column so every row of the table keeps the same width.
+    /// </remarks>
+    private const int MinimumValueWidth = 50;
+
+    /// <summary>
+    ///     Writes the validation heading and the system-information table.
+    /// </summary>
+    /// <param name="context">The active Program context providing the output stream and heading depth.</param>
+    /// <remarks>
+    ///     The header row, the separator row, and every information row use the same computed name and
+    ///     value column widths, so all rows of the table have the same width.
+    /// </remarks>
+    private static void WriteHeader(Context context)
+    {
+        // Collect the rows first so each column can be as wide as its longest entry
+        (string Name, string Value)[] rows =
+        [
+            ("SpdxTool Version", Program.Version),
+            ("Machine Name", Environment.MachineName),
+            ("OS Version", RuntimeInformation.OSDescription),
+            ("DotNet Runtime", Environment.Version.ToString()),
+            ("Time Stamp", DateTime.UtcNow.ToString("u", CultureInfo.InvariantCulture))
+        ];
+        var nameWidth = Math.Max(MinimumNameWidth, rows.Max(row => row.Name.Length));
+        var valueWidth = Math.Max(MinimumValueWidth, rows.Max(row => row.Value.Length));
+
+        // Write the heading and the table with every cell padded to its column width
+        context.WriteLine($"{new string('#', context.Depth)} DemaConsulting.SpdxTool");
+        context.WriteLine("");
+        context.WriteLine($"| {"Information".PadRight(nameWidth)} | {"Value".PadRight(valueWidth)} |");
+        context.WriteLine($"| :{new string('-', nameWidth - 1)} | :{new string('-', valueWidth - 1)} |");
+        foreach (var (name, value) in rows)
+        {
+            context.WriteLine($"| {name.PadRight(nameWidth)} | {value.PadRight(valueWidth)} |");
+        }
+
+        context.WriteLine("");
+    }
+
+    /// <summary>
     ///     Serializes the collected test results to the file path in <see cref="Context.ValidationFile"/>.
     /// </summary>
     /// <param name="context">The active Program context; provides the output file path and error stream.</param>
@@ -151,14 +188,9 @@ public static class Validate
     /// <remarks>
     ///     Supports <c>.trx</c> (Visual Studio TRX) and <c>.xml</c> (JUnit XML) output formats.
     ///     For an unsupported extension, an error message is written to the context and no file is produced.
-    ///     IO exceptions from the file-write operation propagate unhandled to the caller as fatal errors.
+    ///     The folder of the file is created when it does not exist. A folder that cannot be created, or a
+    ///     file that cannot be written, is reported through <see cref="Context.WriteError"/>.
     /// </remarks>
-    /// <exception cref="System.IO.IOException">
-    ///     Thrown when the result file cannot be written (disk full, invalid path, etc.).
-    /// </exception>
-    /// <exception cref="UnauthorizedAccessException">
-    ///     Thrown when the process does not have write permission for the result file path.
-    /// </exception>
     private static void WriteResultsFile(Context context, TestResults.TestResults results)
     {
         var extension = Path.GetExtension(context.ValidationFile).ToLowerInvariant();
@@ -179,7 +211,16 @@ public static class Validate
             return;
         }
 
-        File.WriteAllText(context.ValidationFile, content);
+        try
+        {
+            // Create the folder of the results file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(context.ValidationFile);
+            File.WriteAllText(context.ValidationFile, content);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            context.WriteError($"Error: Failed to write results file: {ex.Message}");
+        }
     }
 
     /// <summary>

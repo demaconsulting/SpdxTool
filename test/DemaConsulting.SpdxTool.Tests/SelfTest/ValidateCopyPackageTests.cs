@@ -28,11 +28,11 @@ namespace DemaConsulting.SpdxTool.Tests.SelfTest;
 ///     Unit tests for the ValidateCopyPackage self-validation unit.
 /// </summary>
 /// <remarks>
-///     All tests in this class belong to the <c>SelfTestValidation</c> collection to serialize
+///     All tests in this class belong to the <c>CommandSequential</c> collection to serialize
 ///     execution, preventing races on the current working directory and the <c>validate.tmp</c>
 ///     temporary directory used by the self-test step.
 /// </remarks>
-[Collection("SelfTestValidation")]
+[Collection("CommandSequential")]
 public class ValidateCopyPackageTests
 {
     /// <summary>

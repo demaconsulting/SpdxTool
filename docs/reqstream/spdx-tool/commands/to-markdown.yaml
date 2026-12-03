@@ -23,6 +23,7 @@ sections:
                   - SpdxTool-Commands-ToMarkdown-YamlMissingMarkdownInput
                   - SpdxTool-Commands-ToMarkdown-WorkflowInvocation
                   - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-Commands-ToMarkdown-OutputFolder
                 tests:
                   - ToMarkdown_Run_ValidSpdxFile_GeneratesMarkdown
 
@@ -97,3 +98,17 @@ sections:
                   - SpdxTool-OTS-YamlDotNet
                 tests:
                   - ToMarkdown_Run_InWorkflow_GeneratesMarkdown
+
+              - id: SpdxTool-Commands-ToMarkdown-OutputFolder
+                title: >-
+                  The to-markdown command shall create the missing folder of the Markdown file, and report an
+                  error when the folder cannot be created or the file cannot be written.
+                tags:
+                  - spdx
+                justification: |
+                  Users and pipelines direct generated summaries into folders that a later step collects; a
+                  missing folder must not make the command fail, and a folder that cannot be created must be
+                  reported as an error rather than a stack trace.
+                tests:
+                  - ToMarkdown_GenerateSummaryMarkdown_MissingOutputFolder_CreatesFolder
+                  - ToMarkdown_GenerateSummaryMarkdown_OutputFolderIsFile_ThrowsCommandErrorException

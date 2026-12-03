@@ -599,4 +599,92 @@ public class ToMarkdownTests
             File.Delete("minimal-only-root-test.md");
         }
     }
+
+    /// <summary>
+    ///     Minimal SPDX document used by the output-folder tests.
+    /// </summary>
+    private const string OutputFolderSpdx =
+        """
+        {
+          "files": [],
+          "packages": [
+            {
+              "SPDXID": "SPDXRef-Application",
+              "name": "Test Application",
+              "versionInfo": "1.2.3",
+              "downloadLocation": "https://github.com/demaconsulting/SpdxTool",
+              "licenseConcluded": "MIT"
+            }
+          ],
+          "relationships": [
+            {
+              "spdxElementId": "SPDXRef-DOCUMENT",
+              "relatedSpdxElement": "SPDXRef-Application",
+              "relationshipType": "DESCRIBES"
+            }
+          ],
+          "spdxVersion": "SPDX-2.2",
+          "dataLicense": "CC0-1.0",
+          "SPDXID": "SPDXRef-DOCUMENT",
+          "name": "Test Document",
+          "documentNamespace": "https://sbom.spdx.org",
+          "creationInfo": {
+            "created": "2021-10-01T00:00:00Z",
+            "creators": [ "Person: Malcolm Nixon" ]
+          }
+        }
+        """;
+    /// <summary>
+    ///     Test that the to-markdown command creates the missing folder of its output file.
+    /// </summary>
+    [Fact]
+    public void ToMarkdown_GenerateSummaryMarkdown_MissingOutputFolder_CreatesFolder()
+    {
+        // Arrange: an SPDX file and an output path inside a folder that does not exist yet
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-out-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var spdxFile = Path.Join(root, "input.spdx.json");
+        File.WriteAllText(spdxFile, OutputFolderSpdx);
+        var outputFile = Path.Join(root, "out", "nested", "summary.md");
+
+        try
+        {
+            // Act
+            ToMarkdown.GenerateSummaryMarkdown(spdxFile, outputFile);
+
+            // Assert
+            Assert.True(File.Exists(outputFile));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    /// <summary>
+    ///     Test that the to-markdown command reports an output folder that cannot be created as a command error.
+    /// </summary>
+    [Fact]
+    public void ToMarkdown_GenerateSummaryMarkdown_OutputFolderIsFile_ThrowsCommandErrorException()
+    {
+        // Arrange: an SPDX file, and a file standing where the output folder would be
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-out-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var spdxFile = Path.Join(root, "input.spdx.json");
+        File.WriteAllText(spdxFile, OutputFolderSpdx);
+        var blocker = Path.Join(root, "blocker.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act / Assert
+            var ex = Assert.Throws<CommandErrorException>(
+                () => ToMarkdown.GenerateSummaryMarkdown(spdxFile, Path.Join(blocker, "summary.md")));
+            Assert.StartsWith("Failed to write markdown file", ex.Message);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
 }

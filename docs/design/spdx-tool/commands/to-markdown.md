@@ -87,14 +87,17 @@ from SpdxHelpers.LoadJsonDocument when the specified SPDX input file does not ex
 inputs are missing, when the title is whitespace, or when the depth value is not a positive
 integer.
 
-**System.IO.IOException** — propagated from File.WriteAllText in GenerateSummaryMarkdown when the
-output Markdown file cannot be written.
+**CommandErrorException** — thrown by GenerateSummaryMarkdown when the folder of the output Markdown
+file cannot be created or the file cannot be written (wraps IOException, UnauthorizedAccessException,
+NotSupportedException, or ArgumentException). A missing folder is created first through
+PathHelpers.CreateParentDirectory.
 
 #### Dependencies
 
 - Command (abstract base class)
 - SpdxDocument, SpdxPackage, SpdxRelationshipType (DemaConsulting.SpdxModel)
 - SpdxHelpers (Spdx units)
+- PathHelpers (Utility units — creates the folder of the Markdown file)
 - System.Text.StringBuilder
 - YamlDotNet (YamlMappingNode, YamlException)
 

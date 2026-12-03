@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DemaConsulting.SpdxTool.Commands;
+
 namespace DemaConsulting.SpdxTool.Tests.Commands;
 
 /// <summary>
@@ -962,6 +964,94 @@ public class DiagramTests
         {
             File.Delete("diagram-noversion.spdx.json");
             File.Delete("test-no-version.mermaid.txt");
+        }
+    }
+
+    /// <summary>
+    ///     Minimal SPDX document used by the output-folder tests.
+    /// </summary>
+    private const string OutputFolderSpdx =
+        """
+        {
+          "files": [],
+          "packages": [
+            {
+              "SPDXID": "SPDXRef-Application",
+              "name": "Test Application",
+              "versionInfo": "1.2.3",
+              "downloadLocation": "https://github.com/demaconsulting/SpdxTool",
+              "licenseConcluded": "MIT"
+            }
+          ],
+          "relationships": [
+            {
+              "spdxElementId": "SPDXRef-DOCUMENT",
+              "relatedSpdxElement": "SPDXRef-Application",
+              "relationshipType": "DESCRIBES"
+            }
+          ],
+          "spdxVersion": "SPDX-2.2",
+          "dataLicense": "CC0-1.0",
+          "SPDXID": "SPDXRef-DOCUMENT",
+          "name": "Test Document",
+          "documentNamespace": "https://sbom.spdx.org",
+          "creationInfo": {
+            "created": "2021-10-01T00:00:00Z",
+            "creators": [ "Person: Malcolm Nixon" ]
+          }
+        }
+        """;
+    /// <summary>
+    ///     Test that the diagram command creates the missing folder of its output file.
+    /// </summary>
+    [Fact]
+    public void Diagram_GenerateDiagram_MissingOutputFolder_CreatesFolder()
+    {
+        // Arrange: an SPDX file and an output path inside a folder that does not exist yet
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-out-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var spdxFile = Path.Join(root, "input.spdx.json");
+        File.WriteAllText(spdxFile, OutputFolderSpdx);
+        var outputFile = Path.Join(root, "out", "nested", "diagram.mermaid.txt");
+
+        try
+        {
+            // Act
+            Diagram.GenerateDiagram(spdxFile, outputFile);
+
+            // Assert
+            Assert.True(File.Exists(outputFile));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    /// <summary>
+    ///     Test that the diagram command reports an output folder that cannot be created as a command error.
+    /// </summary>
+    [Fact]
+    public void Diagram_GenerateDiagram_OutputFolderIsFile_ThrowsCommandErrorException()
+    {
+        // Arrange: an SPDX file, and a file standing where the output folder would be
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-out-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var spdxFile = Path.Join(root, "input.spdx.json");
+        File.WriteAllText(spdxFile, OutputFolderSpdx);
+        var blocker = Path.Join(root, "blocker.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act / Assert
+            var ex = Assert.Throws<CommandErrorException>(
+                () => Diagram.GenerateDiagram(spdxFile, Path.Join(blocker, "diagram.mermaid.txt")));
+            Assert.StartsWith("Failed to write diagram file", ex.Message);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
         }
     }
 }

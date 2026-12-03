@@ -28,7 +28,9 @@ Writes a system-information header (tool version, machine name, OS description, 
 UTC timestamp) before invoking any steps. The header uses `Context.Depth` `#` characters for its
 Markdown heading level: depth 1 produces `#`, depth 2 produces `##`, and so on, allowing the report to
 be embedded at any nesting level within a larger Markdown document. Computes total, passed, and failed
-counts after all steps complete, writing "Validation Passed" if Context.Errors is zero.
+counts after all steps complete, writing "Validation Passed" if Context.Errors is zero. The header,
+separator, and information rows of the table use the same computed name and value column widths (at
+least 19 and 50 characters, wider when an entry is longer), so every row has the same width.
 
 **WriteResultsFile**: serializes the collected TestResults to the file path in Context.ValidationFile.
 
@@ -36,8 +38,10 @@ counts after all steps complete, writing "Validation Passed" if Context.Errors i
 - *Returns*: void.
 - *Preconditions*: Context.ValidationFile is non-null and non-empty.
 - *Post-conditions*: A .trx or .xml file has been written; for an unsupported extension an error message
-  is written to the Context and no file is produced. IO exceptions from the file-write operation
-  (e.g., disk full, invalid path, permission denied) propagate unhandled to the caller as fatal errors.
+  is written to the Context and no file is produced. The folder of the file is created first when it
+  does not exist. A folder that cannot be created, or a file that cannot be written (IOException,
+  UnauthorizedAccessException, NotSupportedException, or ArgumentException), is reported as
+  `Error: Failed to write results file: {message}` through Context.WriteError.
 
 Extension matching is case-insensitive; `.TRX` and `.XML` are also accepted.
 
@@ -68,9 +72,8 @@ the orchestrator; all remaining steps continue to execute. An unsupported extens
 Context.ValidationFile causes an error message to be written to the Context and no file is produced.
 Exceptions thrown within a step's DoValidate method propagate uncaught through the step's Run method
 into Validate.Run, aborting the validation loop. No TestResult is recorded for the failing step; the
-exception then propagates through Validate.Run to the caller. IO exceptions from File.WriteAllText in
-WriteResultsFile (e.g., disk full, invalid path, permission denied) propagate unhandled through Run to
-the caller; this is intentional because a file-write failure at this stage is a fatal error.
+exception then propagates through Validate.Run to the caller. A results file that cannot be written is
+reported through Context.WriteError, so it follows `--silent` and `--log` and sets exit code 1.
 
 #### Dependencies
 

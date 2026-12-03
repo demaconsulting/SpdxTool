@@ -24,11 +24,11 @@ using Xunit;
 namespace DemaConsulting.SpdxTool.Tests.Commands;
 
 /// <summary>
-///     xUnit v3 collection definition that enforces serial execution of command test classes that
-///     either write fixed-name files ("spdx.json", "workflow.yaml") to the process working
-///     directory or mutate process-wide environment variables. Without this collection, parallel
-///     test class execution can cause race conditions on shared file names or on environment
-///     variables set and cleared by <see cref="CommandTests"/>.
+///     xUnit v3 collection definition that runs, one at a time and never in parallel with other tests,
+///     every test class that touches process-wide state: command tests that write fixed-name files
+///     ("spdx.json", "workflow.yaml") to the working directory or set environment variables, the
+///     self-test classes that change the current directory to <c>validate.tmp</c>, and the classes that
+///     replace <c>Console.Out</c> (<see cref="ProgramTests"/> and the self-test tests).
 /// </summary>
-[CollectionDefinition("CommandSequential")]
+[CollectionDefinition("CommandSequential", DisableParallelization = true)]
 public class CommandSequentialCollection { }

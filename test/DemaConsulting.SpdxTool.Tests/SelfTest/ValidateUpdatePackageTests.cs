@@ -29,10 +29,10 @@ namespace DemaConsulting.SpdxTool.Tests.SelfTest;
 /// </summary>
 /// <remarks>
 ///     These tests exercise the <see cref="ValidateUpdatePackage"/> self-test step.
-///     All tests are part of the <c>SelfTestValidation</c> collection to serialize
+///     All tests are part of the <c>CommandSequential</c> collection to serialize
 ///     self-test execution and prevent working-directory conflicts between steps.
 /// </remarks>
-[Collection("SelfTestValidation")]
+[Collection("CommandSequential")]
 public class ValidateUpdatePackageTests
 {
     /// <summary>

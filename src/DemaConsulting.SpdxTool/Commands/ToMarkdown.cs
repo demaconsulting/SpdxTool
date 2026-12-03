@@ -21,6 +21,7 @@
 using System.Text;
 using DemaConsulting.SpdxModel;
 using DemaConsulting.SpdxTool.Spdx;
+using DemaConsulting.SpdxTool.Utility;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -184,16 +185,16 @@ public sealed class ToMarkdown : Command
     ///     in each row; "NOASSERTION" is used when neither is set.
     /// </remarks>
     /// <param name="spdxFile">Path to the SPDX JSON file to load. Must not be null; the file must exist on disk.</param>
-    /// <param name="markdownFile">Path to the output Markdown file. Must not be null; any existing file is overwritten.</param>
+    /// <param name="markdownFile">Path to the output Markdown file. Must not be null; any existing file is overwritten, and a missing folder is created.</param>
     /// <param name="title">Title text for the top-level Markdown heading. Must not be null. Defaults to <c>"SPDX Document"</c>.</param>
     /// <param name="depth">Heading depth for the Markdown output (number of <c>#</c> characters). Must be a positive integer. Defaults to <c>2</c>.</param>
     /// <exception cref="CommandUsageException">
     ///     Propagated from <see cref="Spdx.SpdxHelpers.LoadJsonDocument"/> when
     ///     <paramref name="spdxFile"/> does not exist on disk.
     /// </exception>
-    /// <exception cref="System.IO.IOException">
-    ///     Propagated from <see cref="System.IO.File.WriteAllText(string,string)"/> when
-    ///     the output file cannot be written.
+    /// <exception cref="CommandErrorException">
+    ///     Thrown when the folder of <paramref name="markdownFile"/> cannot be created or the file
+    ///     cannot be written.
     /// </exception>
     public static void GenerateSummaryMarkdown(string spdxFile, string markdownFile, string title = "SPDX Document",
         int depth = 2)
@@ -293,8 +294,16 @@ public sealed class ToMarkdown : Command
             markdown.AppendLine();
         }
 
-        // Save the Markdown text to file
-        File.WriteAllText(markdownFile, markdown.ToString());
+        // Save the Markdown text to file, creating its folder when it does not exist
+        try
+        {
+            PathHelpers.CreateParentDirectory(markdownFile);
+            File.WriteAllText(markdownFile, markdown.ToString());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            throw new CommandErrorException($"Failed to write markdown file '{markdownFile}': {ex.Message}", ex);
+        }
     }
 
     /// <summary>

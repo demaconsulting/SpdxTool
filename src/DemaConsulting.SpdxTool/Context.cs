@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DemaConsulting.SpdxTool.Utility;
+
 namespace DemaConsulting.SpdxTool;
 
 /// <summary>
@@ -32,6 +34,25 @@ namespace DemaConsulting.SpdxTool;
 /// </remarks>
 public sealed class Context : IDisposable
 {
+    /// <summary>
+    ///     Every option name <see cref="Create"/> accepts; keep in step with its switch.
+    /// </summary>
+    /// <remarks>
+    ///     An option that takes a value must not swallow another option of the tool as that value
+    ///     (for example <c>--log --silent</c>), so the next token is checked against this exact list.
+    ///     Other values that start with <c>-</c> are still accepted.
+    /// </remarks>
+    private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+    {
+        "-v", "--version",
+        "-h", "-?", "--help",
+        "-s", "--silent",
+        "--validate",
+        "-r", "--result",
+        "--depth",
+        "-l", "--log"
+    };
+
     /// <summary>
     ///     Output log-file writer (when logging output to file)
     /// </summary>
@@ -212,10 +233,12 @@ public sealed class Context : IDisposable
     /// <exception cref="InvalidOperationException">
     ///     Thrown when a flag is missing its required value argument; when <c>--depth</c> is
     ///     followed by a non-integer string; when <c>--depth</c> is followed by a negative
-    ///     integer; or when the log file path is inaccessible or invalid.
+    ///     integer; when a flag's value is another option of the tool; or when the log file path is
+    ///     inaccessible or invalid, or its folder cannot be created.
     /// </exception>
     /// <remarks>
-    ///     Creates or opens a log file (I/O side effect) when the <c>--log</c> flag is present.
+    ///     Creates or opens a log file (I/O side effect) when the <c>--log</c> flag is present, creating
+    ///     its folder when it does not exist.
     ///     Not thread-safe; do not call concurrently from multiple threads.
     /// </remarks>
     public static Context Create(string[] args)
@@ -305,6 +328,8 @@ public sealed class Context : IDisposable
         {
             try
             {
+                // Create the folder of the log file when it does not exist, then open the file
+                PathHelpers.CreateParentDirectory(logFile);
                 logWriter = new StreamWriter(logFile) { AutoFlush = true };
             }
             catch (UnauthorizedAccessException e)
@@ -342,11 +367,13 @@ public sealed class Context : IDisposable
     /// <param name="arg">Argument enumerator</param>
     /// <param name="missingMessage">Error message if missing</param>
     /// <returns>Command line argument</returns>
-    /// <exception cref="InvalidOperationException">Thrown if argument missing</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown if the argument is missing or is one of the tool's own option names.
+    /// </exception>
     private static string ParseArgument(IEnumerator<string> arg, string missingMessage)
     {
-        // Move to the argument
-        if (!arg.MoveNext())
+        // Move to the argument; another option of the tool in its place is a missing value
+        if (!arg.MoveNext() || KnownOptions.Contains(arg.Current))
         {
             throw new InvalidOperationException(missingMessage);
         }

@@ -6,7 +6,8 @@
 
 PathHelpers provides a single safe path-combination utility for commands that accept
 user-supplied file paths. It enforces that the combined path never escapes the base
-directory, protecting against directory traversal attacks.
+directory, protecting against directory traversal attacks. It also creates the missing folder of
+every output file before the file is written.
 
 #### Data Model
 
@@ -37,6 +38,16 @@ caller-supplied relative path segments, validating each segment before appending
    check — `Path.GetFullPath` resolves both paths and `Path.GetRelativePath` confirms the
    combined result stays under `basePath`; (e) the running combined path is updated.
 
+**CreateParentDirectory(string)**: Creates the folder that will hold an output file when that
+folder does not exist.
+
+- *Parameters*: `string filePath` — path of the output file, absolute or relative to the current
+  directory. Must not be null, empty, or blank.
+- *Returns*: `void`
+- *Preconditions*: None.
+- *Post-conditions*: Every folder on the path of the file exists; an existing folder and its contents
+  are left unchanged. A bare file name or a root path needs no folder and creates nothing.
+
 #### Error Handling
 
 **ArgumentNullException** — thrown when `basePath`, `relativePaths`, or any individual
@@ -44,13 +55,20 @@ segment within `relativePaths` is null.
 
 **ArgumentException** — thrown when any segment contains ".." components or is an absolute
 path; also thrown when the fully resolved combined path escapes `basePath` (defense-in-depth
-check).
+check). Also thrown by CreateParentDirectory when `filePath` is empty, blank, or not a valid path.
+
+**IOException**, **UnauthorizedAccessException**, **NotSupportedException** — thrown by
+CreateParentDirectory when the folder cannot be created (for example because a file has the folder's
+name). Callers report these as expected errors.
 
 #### Dependencies
 
-- System.IO.Path (Combine, IsPathRooted, GetFullPath, GetRelativePath)
+- System.IO.Path (Combine, IsPathRooted, GetFullPath, GetRelativePath, GetDirectoryName)
+- System.IO.Directory (CreateDirectory)
 
 #### Callers
 
 - RunWorkflow — calls SafePathCombine to validate NuGet-embedded workflow file paths before
   resolving them against the package cache root
+- Context, SelfTest Validate, Diagram, and ToMarkdown — call CreateParentDirectory before writing the
+  log, results, diagram, and Markdown files
