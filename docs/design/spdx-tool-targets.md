@@ -48,12 +48,31 @@ the SBOM JSON file inside the temporarily unzipped NuGet package directory.
   the workflow file must exist at `SpdxWorkflowFile` or the build fails with an explicit MSBuild
   error before the subprocess is invoked
 
+**Microsoft.Sbom.Targets Ordering**: Runs SBOM decoration after the SBOM generation target that
+`Microsoft.Sbom.Targets` adds to the consuming project.
+
+- *Type*: MSBuild target ordering within the consuming project's `dotnet pack` build
+- *Role*: Consumer — the consuming project references `Microsoft.Sbom.Targets`; this system
+  references only the name of its target and its `GenerateSBOM` property
+- *Contract*: `DecorateSbomTarget` declares `AfterTargets="GenerateSbomTarget"`.
+  `GenerateSbomTarget` runs after `Pack` and writes the SBOM into the `.nupkg` at
+  `_manifest/spdx_2.2/manifest.spdx.json`, so decoration always operates on the package that already
+  holds the generated SBOM; the `GenerateSBOM` condition ties decoration to the same switch that
+  enables generation
+- *Constraints*: The system has no package, import, or code dependency on `Microsoft.Sbom.Targets`;
+  if the consuming project does not reference it, `GenerateSbomTarget` is never defined and MSBuild
+  never schedules `DecorateSbomTarget`. The `Microsoft.Sbom.Targets` reference in the project file of
+  this system (with `PrivateAssets="All"`) only generates the SBOM of the published
+  `DemaConsulting.SpdxTool.Targets` package and is not part of the delivered targets
+
 ## Dependencies
 
-- **Microsoft.Sbom.Targets**: provides `GenerateSbomTarget` that `DecorateSbomTarget` orders
-  against via `AfterTargets="GenerateSbomTarget"` — see *Microsoft.Sbom.Targets Integration Design*
 - **DemaConsulting.SpdxTool**: provides the `spdx-tool` CLI process invoked to perform SBOM
   decoration — companion system in this repository
+
+The system uses no OTS items or Shared Packages. `Microsoft.Sbom.Targets` is a prerequisite of the
+consuming project, not a dependency of this system; the integration with it is described under
+*Microsoft.Sbom.Targets Ordering* in External Interfaces.
 
 ## Risk Control Measures
 
