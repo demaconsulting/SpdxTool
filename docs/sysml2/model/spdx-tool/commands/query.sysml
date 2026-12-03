@@ -12,4 +12,7 @@ package SpdxTool_Query {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/query.yaml");
         }
     }
+
+    // Reads its workflow step inputs through YamlDotNet
+    dependency Query to OtsDependencies::YamlDotNet;
 }

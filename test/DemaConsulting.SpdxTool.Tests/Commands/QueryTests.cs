@@ -25,6 +25,7 @@ namespace DemaConsulting.SpdxTool.Tests.Commands;
 /// <summary>
 ///     Tests for the 'query' command
 /// </summary>
+[Collection("CommandSequential")]
 public partial class QueryTests
 {
     /// <summary>

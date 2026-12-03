@@ -12,4 +12,7 @@ package SpdxTool_ValidateQuery {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-query.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateQuery to OtsDependencies::TestResults;
 }

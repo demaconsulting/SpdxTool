@@ -43,4 +43,4 @@ packages, such as the document itself, are left out.
 The command that [[#diagram]] prints leaves out `BUILD_TOOL_OF`,
 `DEV_TOOL_OF`, and `TEST_TOOL_OF` relationships; the option `tools`, as
 in the command that [[#tools]] prints, keeps them. The diagram goes only
-to the file; nothing of it is printed.
+to the file, whose missing folder is created; nothing of it is printed.

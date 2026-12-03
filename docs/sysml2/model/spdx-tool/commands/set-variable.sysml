@@ -12,4 +12,7 @@ package SpdxTool_SetVariable {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/set-variable.yaml");
         }
     }
+
+    // Reads its workflow step inputs through YamlDotNet
+    dependency SetVariable to OtsDependencies::YamlDotNet;
 }

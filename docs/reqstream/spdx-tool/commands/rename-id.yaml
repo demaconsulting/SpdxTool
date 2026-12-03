@@ -24,6 +24,7 @@ sections:
                   - SpdxTool-Commands-RenameId-ValidateSpdxDocumentOldId
                   - SpdxTool-Commands-RenameId-ValidateSpdxDocumentNewId
                   - SpdxTool-Commands-RenameId-ValidateDuplicateNewId
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
                 tests:
                   - RenameId_Run_ValidSpdxFile_RenamesId
 
@@ -57,6 +58,8 @@ sections:
                   Workflow YAML invocation is required so that users can embed rename-id as
                   part of multi-step automated workflows, which is the primary use-case for
                   scripted SPDX document manipulation.
+                children:
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - RenameId_Run_WorkflowInvocation_RenamesId
 

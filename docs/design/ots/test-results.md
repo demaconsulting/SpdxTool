@@ -9,6 +9,9 @@ required by GitHub Actions test reporting.
 
 ### Features Used
 
+**TestResults collection** — each self-validation step records its name and outcome as a
+`TestResult` in the shared `TestResults` collection that the orchestrator summarizes and serializes.
+
 **TrxSerializer** — serializes self-test validation results to the TRX format consumed by the
 ReqStream requirements traceability tool and by test reporting integrations in the CI pipeline.
 

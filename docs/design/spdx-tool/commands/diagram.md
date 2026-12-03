@@ -73,8 +73,11 @@ The arm is retained as a defensive guard against future changes to the direction
 **CommandUsageException** — propagated from `SpdxHelpers.LoadJsonDocument` when the specified SPDX file
 does not exist on disk.
 
-**IOException** — propagated from GenerateDiagram when spdxFile cannot be read or mermaidFile cannot
-be written.
+**IOException** — propagated from GenerateDiagram when spdxFile cannot be read.
+
+**CommandErrorException** — thrown by GenerateDiagram when the folder of mermaidFile cannot be created
+or the file cannot be written (wraps IOException, UnauthorizedAccessException, NotSupportedException,
+or ArgumentException). A missing folder is created first through PathHelpers.CreateParentDirectory.
 
 **JsonException** — propagated from GenerateDiagram when spdxFile is not valid JSON.
 
@@ -84,6 +87,7 @@ be written.
 - SpdxDocument, SpdxPackage, SpdxRelationship, SpdxRelationshipType (DemaConsulting.SpdxModel)
 - RelationshipDirection (Spdx units — GetDirection extension method)
 - SpdxHelpers (Spdx units)
+- PathHelpers (Utility units — creates the folder of the mermaid file)
 - System.Text.StringBuilder
 - YamlDotNet (YamlMappingNode, YamlException)
 

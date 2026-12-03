@@ -63,9 +63,15 @@ sections:
                 justification: |
                   Producing machine-readable result files enables CI pipelines and reporting
                   tools to consume self-test outcomes.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
+                  - SpdxTool-OTS-TestResults-Trx
+                  - SpdxTool-OTS-TestResults-JUnit
                 tests:
                   - SelfTest_Validate_WithTrxResult_GeneratesTrxFile
                   - SelfTest_Validate_WithJUnitResult_GeneratesJUnitFile
+                  - SelfTest_Validate_WithResultInMissingFolder_WritesFile
+                  - SelfTest_Validate_ResultFolderCannotBeCreated_ReportsError
 
               - id: SpdxTool-SelfTest-Orchestrate-UnsupportedExtension
                 title: >-
@@ -92,6 +98,7 @@ sections:
                   supporting effective debugging and compliance evidence.
                 tests:
                   - SelfTest_Validate_ValidContext_Succeeds
+                  - SelfTest_Validate_InformationTable_AllRowsHaveSameWidth
 
               - id: SpdxTool-SelfTest-Orchestrate-DepthHeading
                 title: >-

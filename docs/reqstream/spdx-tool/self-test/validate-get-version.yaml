@@ -13,5 +13,7 @@ sections:
                 justification: |
                   Self-validation of the get-version command ensures it correctly retrieves
                   package versions from SPDX documents after installation or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - ValidateGetVersion_Run_ValidVersionWorkflow_Passes

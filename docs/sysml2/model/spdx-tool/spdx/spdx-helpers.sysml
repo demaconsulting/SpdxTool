@@ -12,4 +12,7 @@ package SpdxTool_SpdxHelpers {
             requirementFiles = ("docs/reqstream/spdx-tool/spdx/spdx-helpers.yaml");
         }
     }
+
+    // Loads and saves SPDX JSON documents through SpdxModel serialization
+    dependency SpdxHelpers to OtsDependencies::SpdxModel;
 }

@@ -19,7 +19,9 @@
 // SOFTWARE.
 
 using System.Reflection;
+using System.Text.Json;
 using DemaConsulting.SpdxTool.Commands;
+using YamlDotNet.Core;
 using Validate = DemaConsulting.SpdxTool.SelfTest.Validate;
 
 namespace DemaConsulting.SpdxTool;
@@ -65,9 +67,10 @@ public static class Program
     ///         apply to it. Its exit code is returned as is.
     ///     </para>
     ///     <para>
-    ///         InvalidOperationException from Context.Create (e.g., missing argument, invalid depth,
-    ///         negative depth) is caught and reported as 'Error: {message}' with exit code 1. All other
-    ///         unhandled exceptions are reported (message only, no stack trace) and re-thrown.
+    ///         Expected failures (see <see cref="IsExpectedError"/>), such as the
+    ///         InvalidOperationException from Context.Create for a missing argument or invalid depth,
+    ///         are reported as 'Error: {message}' with exit code 1. All other unhandled exceptions are
+    ///         reported (message only, no stack trace) and re-thrown.
     ///     </para>
     /// </remarks>
     public static int Main(string[] args)
@@ -84,9 +87,9 @@ public static class Program
             Run(context);
             return context.ExitCode;
         }
-        catch (InvalidOperationException e)
+        catch (Exception e) when (IsExpectedError(e))
         {
-            // Report standard failure
+            // Report expected failures (bad arguments, file or data problems) and return error code
             Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine($"Error: {e.Message}");
             Console.ResetColor();
@@ -102,6 +105,34 @@ public static class Program
     }
 
     /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception to classify. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors, file-system errors
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>,
+    ///     <see cref="NotSupportedException"/>), bad-data errors (<see cref="FormatException"/>,
+    ///     <see cref="InvalidDataException"/>, <see cref="JsonException"/>, <see cref="YamlException"/>), and
+    ///     network errors (<see cref="HttpRequestException"/>); otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied (arguments, files, SPDX JSON, workflow YAML,
+    ///     or a workflow URL), so a one-line <c>Error:</c> message and exit code 1 serve the user better
+    ///     than a stack trace. Stateless and thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or NotSupportedException
+            or FormatException
+            or InvalidDataException
+            or JsonException
+            or YamlException
+            or HttpRequestException;
+
+    /// <summary>
     ///     Run the program context
     /// </summary>
     /// <param name="context">Program context</param>
@@ -110,7 +141,8 @@ public static class Program
     ///     context.ExitCode after Run returns to determine whether any errors occurred.
     ///     CommandUsageException is caught, reported as <c>Error: {message}</c>, and usage
     ///     information is printed; CommandErrorException is caught and reported as
-    ///     <c>Error: {message}</c> without printing usage. Any other exception is caught and reported via
+    ///     <c>Error: {message}</c> without printing usage. An expected failure (see <see cref="IsExpectedError"/>)
+    ///     is reported as <c>Error: {message}</c>. Any other exception is caught and reported via
     ///     context.WriteError using ex.ToString() — which includes the full stack trace — so
     ///     that unexpected failures during command execution produce diagnostic output useful
     ///     for debugging in CI environments.
@@ -173,6 +205,11 @@ public static class Program
         catch (CommandErrorException ex)
         {
             // Report error exception
+            context.WriteError($"Error: {ex.Message}");
+        }
+        catch (Exception ex) when (IsExpectedError(ex))
+        {
+            // Report expected failures (file or data problems) as a plain error
             context.WriteError($"Error: {ex.Message}");
         }
         catch (Exception ex)

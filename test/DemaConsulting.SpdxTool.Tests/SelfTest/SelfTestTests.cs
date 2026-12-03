@@ -26,12 +26,12 @@ namespace DemaConsulting.SpdxTool.Tests.SelfTest;
 ///     Tests for the SelfTest subsystem.
 /// </summary>
 /// <remarks>
-///     This class belongs to the <c>SelfTestValidation</c> xUnit collection defined in
-///     <see cref="SelfTestValidationCollection"/>, which enforces serial execution to prevent
+///     This class belongs to the <c>CommandSequential</c> xUnit collection defined in
+///     <see cref="Commands.CommandSequentialCollection"/>, which enforces serial execution to prevent
 ///     races on the process-wide current directory and <c>Console.Out</c> caused by the
 ///     <c>ValidateXxx</c> step classes and <see cref="Validate.Run"/> respectively.
 /// </remarks>
-[Collection("SelfTestValidation")]
+[Collection("CommandSequential")]
 public class SelfTestTests
 {
     /// <summary>
@@ -204,5 +204,115 @@ public class SelfTestTests
         // Assert: error reported for unsupported extension, no file created
         Assert.Equal(1, context.ExitCode);
         Assert.False(File.Exists(resultFile));
+    }
+
+    /// <summary>
+    ///     Runs Validate.Run with the supplied arguments and captures the console output.
+    /// </summary>
+    /// <param name="args">Command-line arguments for the context.</param>
+    /// <param name="output">The captured console output.</param>
+    /// <returns>The exit code of the context.</returns>
+    private static int RunValidate(string[] args, out string output)
+    {
+        using var context = Context.Create(args);
+        var originalOut = Console.Out;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        try
+        {
+            Validate.Run(context);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            output = writer.ToString();
+        }
+
+        return context.ExitCode;
+    }
+
+    /// <summary>
+    ///     Test that Validate.Run creates the missing folder of the result file.
+    /// </summary>
+    /// <remarks>
+    ///     Verifies requirement scenario <c>SpdxTool-SelfTest-Orchestrate-SerializeResults</c>: a result
+    ///     file in a folder that does not exist yet is written after its folder is created.
+    /// </remarks>
+    [Fact]
+    public void SelfTest_Validate_WithResultInMissingFolder_WritesFile()
+    {
+        // Arrange: a result path inside a folder that does not exist yet
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-st-{Guid.NewGuid():N}");
+        var resultFile = Path.Join(root, "results", "validation.trx");
+
+        try
+        {
+            // Act
+            var exitCode = RunValidate(["--validate", "--result", resultFile], out _);
+
+            // Assert
+            Assert.Equal(0, exitCode);
+            Assert.True(File.Exists(resultFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that Validate.Run reports a result folder that cannot be created as an error.
+    /// </summary>
+    /// <remarks>
+    ///     Verifies requirement scenario <c>SpdxTool-SelfTest-Orchestrate-SerializeResults</c>: a result
+    ///     file whose folder is an existing file is reported through the context with exit code 1.
+    /// </remarks>
+    [Fact]
+    public void SelfTest_Validate_ResultFolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file standing where the result folder would be
+        var blocker = Path.Join(Path.GetTempPath(), $"spdxtool-st-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act
+            var exitCode = RunValidate(["--validate", "--result", Path.Join(blocker, "validation.trx")], out var output);
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Failed to write results file:", output);
+            Assert.DoesNotContain("Error: Error:", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that every row of the system-information table has the same width.
+    /// </summary>
+    /// <remarks>
+    ///     Verifies requirement scenario <c>SpdxTool-SelfTest-Orchestrate-SystemInfoHeader</c>: the header,
+    ///     separator, and information rows use the same column widths.
+    /// </remarks>
+    [Fact]
+    public void SelfTest_Validate_InformationTable_AllRowsHaveSameWidth()
+    {
+        // Act
+        RunValidate(["--validate"], out var output);
+
+        // Assert: the table rows (lines starting with '|' before the first blank line after the table) align
+        var rows = output.Replace("\r\n", "\n")
+            .Split('\n')
+            .SkipWhile(line => !line.StartsWith('|'))
+            .TakeWhile(line => line.StartsWith('|'))
+            .ToList();
+        Assert.Equal(7, rows.Count);
+        Assert.All(rows, row => Assert.Equal(rows[0].Length, row.Length));
     }
 }

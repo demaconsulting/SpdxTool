@@ -27,6 +27,7 @@ namespace DemaConsulting.SpdxTool.Tests;
 /// <summary>
 ///     Integration tests for the self-validation feature.
 /// </summary>
+[Collection("CommandSequential")]
 public class IntegrationTests
 {
     /// <summary>
@@ -324,5 +325,121 @@ public class IntegrationTests
         // Assert: the cards hold command examples, and every one gave the result its card states
         Assert.True(report.CommandsRun > 0, "The help cards contain no command examples.");
         report.AssertSucceeded();
+    }
+
+    /// <summary>
+    ///     Test that an option given as the value of --log is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void SpdxTool_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Act: Run the command with another option where the log file name belongs
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            "DemaConsulting.SpdxTool.dll",
+            "--log",
+            "--silent");
+
+        // Assert: Verify the error names the missing value
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Missing log output filename", output);
+    }
+
+    /// <summary>
+    ///     Test that the log and result files are written into folders that do not exist yet.
+    /// </summary>
+    [Fact]
+    public void SpdxTool_OutputFiles_MissingFolder_CreatesFolders()
+    {
+        // Arrange: log and result paths inside folders that do not exist yet
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-int-{Guid.NewGuid():N}");
+        var logFile = Path.Join(root, "logs", "validate.log");
+        var resultFile = Path.Join(root, "results", "validate.trx");
+
+        try
+        {
+            // Act: Run self-validation with both output files
+            var exitCode = Runner.Run(
+                out _,
+                "dotnet",
+                "DemaConsulting.SpdxTool.dll",
+                "--log", logFile,
+                "--validate",
+                "--result", resultFile);
+
+            // Assert: Verify both files were written
+            Assert.Equal(0, exitCode);
+            Assert.True(File.Exists(logFile));
+            Assert.True(File.Exists(resultFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that a log folder that cannot be created is reported as an error.
+    /// </summary>
+    [Fact]
+    public void SpdxTool_LogFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file standing where the log folder would be
+        var blocker = Path.Join(Path.GetTempPath(), $"spdxtool-int-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                "DemaConsulting.SpdxTool.dll",
+                "--log", Path.Join(blocker, "output.log"),
+                "--version");
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Cannot create log file", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that a result folder that cannot be created is reported as an error.
+    /// </summary>
+    [Fact]
+    public void SpdxTool_ResultFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file standing where the result folder would be
+        var blocker = Path.Join(Path.GetTempPath(), $"spdxtool-int-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                "DemaConsulting.SpdxTool.dll",
+                "--validate",
+                "--result", Path.Join(blocker, "validate.trx"));
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Failed to write results file:", output);
+            Assert.DoesNotContain("Error: Error:", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
     }
 }

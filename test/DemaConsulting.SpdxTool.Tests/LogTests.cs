@@ -23,6 +23,7 @@ namespace DemaConsulting.SpdxTool.Tests;
 /// <summary>
 ///     Tests for logging output.
 /// </summary>
+[Collection("CommandSequential")]
 public class LogTests
 {
     /// <summary>

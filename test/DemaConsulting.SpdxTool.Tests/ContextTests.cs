@@ -23,6 +23,7 @@ namespace DemaConsulting.SpdxTool.Tests;
 /// <summary>
 ///     Unit tests for the Context class.
 /// </summary>
+[Collection("CommandSequential")]
 public class ContextTests
 {
     /// <summary>
@@ -208,5 +209,93 @@ public class ContextTests
 
         // Assert: Depth property reflects the flag value
         Assert.Equal(3, context.Depth);
+    }
+
+    /// <summary>
+    ///     Test that Context.Create creates the missing folder of the log file.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log path inside a folder that does not exist yet
+        var root = Path.Join(Path.GetTempPath(), $"spdxtool-ctx-{Guid.NewGuid():N}");
+        var logFile = Path.Join(root, "logs", "output.log");
+
+        try
+        {
+            // Act
+            using (var context = Context.Create(["--log", logFile]))
+            {
+                context.WriteLine("logged line");
+            }
+
+            // Assert: the folder and the log file exist and hold the output
+            Assert.True(File.Exists(logFile));
+            Assert.Contains("logged line", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that Context.Create reports a log folder that cannot be created as InvalidOperationException.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException()
+    {
+        // Arrange: a file standing where the log folder would be
+        var blocker = Path.Join(Path.GetTempPath(), $"spdxtool-ctx-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(blocker, "blocker");
+
+        try
+        {
+            // Act / Assert
+            Assert.Throws<InvalidOperationException>(
+                () => Context.Create(["--log", Path.Join(blocker, "output.log")]));
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that --log followed by another option of the tool is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsInvalidOperationException()
+    {
+        // Act / Assert: --silent is an option, not a log file name
+        var ex = Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", "--silent"]));
+        Assert.Equal("Missing log output filename", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that --result followed by another option of the tool is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultFlag_FollowedByOption_ThrowsInvalidOperationException()
+    {
+        // Act / Assert: --validate is an option, not a result file name
+        var ex = Assert.Throws<InvalidOperationException>(() => Context.Create(["--result", "--validate"]));
+        Assert.Equal("Missing result argument", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultFlag_DashPrefixedValue_SetsValidationFile()
+    {
+        // Act
+        using var context = Context.Create(["--result", "-results.trx"]);
+
+        // Assert
+        Assert.Equal("-results.trx", context.ValidationFile);
     }
 }

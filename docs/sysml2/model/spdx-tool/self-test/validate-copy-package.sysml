@@ -12,4 +12,8 @@ package SpdxTool_ValidateCopyPackage {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-copy-package.yaml");
         }
     }
+
+    // Inspects the resulting SPDX document through SpdxModel and records its outcome in TestResults
+    dependency ValidateCopyPackage to OtsDependencies::SpdxModel;
+    dependency ValidateCopyPackage to OtsDependencies::TestResults;
 }

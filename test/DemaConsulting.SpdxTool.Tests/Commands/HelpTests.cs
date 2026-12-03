@@ -25,6 +25,7 @@ namespace DemaConsulting.SpdxTool.Tests.Commands;
 /// <summary>
 ///     Tests for the 'help' command
 /// </summary>
+[Collection("CommandSequential")]
 public class HelpTests
 {
     /// <summary>

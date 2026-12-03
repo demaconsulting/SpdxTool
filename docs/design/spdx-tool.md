@@ -52,8 +52,16 @@ command.
   global options followed by a command. Each registered command name maps to exactly one Command
   implementation; unrecognized command names are reported as errors and usage information is
   printed. The usage information ends with a pointer to the help command.
-- *Constraints*: Global options must precede the command name on the command line. Option errors
-  are found before `--silent` and `--log` take effect, so they are always printed and never logged.
+- *Constraints*: Global options must precede the command name on the command line. An option that
+  takes a value rejects another option of the tool as that value (`--log --silent` reports a missing
+  log file name).
+  *Error reporting and `--silent`/`--log`*: option errors, and a log file that cannot be opened,
+  are found while the Context is being created, before `--silent` and `--log` take effect, so they
+  are always printed and never logged. Every error found after that is reported through
+  `Context.WriteError`: `--silent` hides it from the console, `--log` records it, and the exit code is
+  1 either way. An expected failure (`Program.IsExpectedError`: argument, operation, file-system,
+  bad-data, YAML, JSON, or HTTP exceptions) is reported as `Error: {message}` with exit code 1, not as
+  a stack trace.
 
 **Help Command**: Built-in help, answered from help cards embedded in the tool assembly.
 
@@ -84,8 +92,11 @@ and write modified SPDX JSON documents back to specified output paths.
 - *Type*: External storage.
 - *Role*: Consumer and provider.
 - *Contract*: Input SPDX files must conform to SPDX 2.x JSON format; YAML workflow files must conform
-  to the step schema recognized by the RunWorkflow command.
-- *Constraints*: Paths within NuGet-embedded workflows are validated by PathHelpers.SafePathCombine;
+  to the step schema recognized by the RunWorkflow command. The folder of every output file (the
+  log file, the self-validation result file, and the diagram and Markdown files) is created when it
+  does not exist.
+- *Constraints*: A folder that cannot be created, or a file that cannot be written, is reported as
+  an error with exit code 1. Paths within NuGet-embedded workflows are validated by PathHelpers.SafePathCombine;
   path traversal sequences are rejected with ArgumentException.
 
 **NuGet Cache**: The run-workflow command resolves workflow files embedded in NuGet packages from the
@@ -192,3 +203,5 @@ N/A - not a safety-classified software item.
 - **Path safety**: NuGet-embedded workflow paths are validated by PathHelpers.SafePathCombine
   before use; paths containing ".." components or absolute roots are rejected with
   ArgumentException.
+- **Output folders**: every output file path is passed to `PathHelpers.CreateParentDirectory`
+  before the file is written, so a missing folder is created the same way for every output.

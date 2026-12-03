@@ -27,16 +27,19 @@ accumulated error count into a process exit code.
 
 **Create(string[])**: Parses the program argument array and constructs a Context. Opens the
 log file if `--log` was specified. Calls the private `ParseArgument` helper for each
-recognized flag to consume its required value from the argument sequence. When the log file
-already exists at the given path, it is truncated and overwritten.
+recognized flag to consume its required value from the argument sequence; a value that is one of
+the tool's own option names (`KnownOptions`) counts as missing, while other values starting with `-`
+are accepted. When the log file already exists at the given path, it is truncated and overwritten;
+when its folder does not exist, `PathHelpers.CreateParentDirectory` creates it first.
 
 - *Parameters*: `string[] args` — raw command-line arguments. Must not be null.
 - *Returns*: `Context`
 - *Preconditions*: args must not be null.
 - *Post-conditions*: Returns a fully initialized Context. Throws ArgumentNullException when args
-  is null. Throws InvalidOperationException if a flag is missing its required value argument, or
+  is null. Throws InvalidOperationException if a flag is missing its required value argument (or
+  is followed by another option of the tool), or
   if the depth value is not a valid integer, or if the depth value is a valid integer but is negative,
-  or if the log file cannot be created.
+  or if the log file or its folder cannot be created.
 - *Note — greedy stop*: Flag processing halts at the first unrecognized argument. Once an
   unrecognized token is encountered, it and all subsequent tokens are appended to `Arguments`
   without further flag interpretation. Consequently, global flags (e.g., `--silent`, `--log`)
@@ -82,13 +85,14 @@ log, and increments the Errors counter.
 **ArgumentNullException** — thrown by Create when args is null.
 
 **InvalidOperationException** — thrown by Create when a flag argument is missing (e.g.,
-`--log` without a filename), when `--depth` is followed by a non-integer value, or when
+`--log` without a filename, or `--log --silent`), when `--depth` is followed by a non-integer value, or when
 `--depth` is followed by a negative integer value. Also thrown by Create when the log file
-cannot be created (wraps UnauthorizedAccessException, ArgumentException,
+or its folder cannot be created (wraps UnauthorizedAccessException, ArgumentException,
 NotSupportedException, IOException).
 
 ### Dependencies
 
+- PathHelpers (creates the folder of the log file)
 - System.IO.StreamWriter (log file output)
 - System.Console (console output with color support)
 

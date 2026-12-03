@@ -12,4 +12,7 @@ package SpdxTool_ValidateGetVersion {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-get-version.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateGetVersion to OtsDependencies::TestResults;
 }

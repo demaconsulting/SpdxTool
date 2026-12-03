@@ -28,11 +28,11 @@ namespace DemaConsulting.SpdxTool.Tests.SelfTest;
 ///     Unit tests for the ValidateBasic self-validation unit.
 /// </summary>
 /// <remarks>
-///     Tests belong to the <c>SelfTestValidation</c> xUnit collection, which serializes their
+///     Tests belong to the <c>CommandSequential</c> xUnit collection, which serializes their
 ///     execution to prevent races on the process-wide current directory and on the shared
 ///     <c>validate.tmp</c> temporary directory used by the self-test step.
 /// </remarks>
-[Collection("SelfTestValidation")]
+[Collection("CommandSequential")]
 public class ValidateBasicTests
 {
     /// <summary>

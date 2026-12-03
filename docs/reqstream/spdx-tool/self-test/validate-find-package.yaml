@@ -15,5 +15,7 @@ sections:
                 justification: |
                   Self-validation of the find-package command ensures it correctly locates
                   packages in SPDX documents by criteria after installation or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - ValidateFindPackage_Run_ValidPackageWorkflow_Passes

@@ -14,5 +14,7 @@ sections:
                   Self-validation of NuGet workflow execution ensures the run-workflow command
                   correctly resolves workflow files from NuGet packages and executes them
                   after installation or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - ValidateRunNuGetWorkflow_Run_ValidNuGetWorkflow_Passes

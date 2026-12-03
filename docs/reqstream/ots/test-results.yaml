@@ -5,6 +5,16 @@ sections:
     sections:
       - title: TestResults Requirements
         requirements:
+          - id: SpdxTool-OTS-TestResults-Model
+            title: DemaConsulting.TestResults shall provide a test result collection that records each test's name and outcome.
+            tags:
+              - ots
+            justification: |
+              Each self-validation step records its outcome as a TestResult in the TestResults
+              collection that the SelfTest subsystem later summarizes and serializes, so a step's
+              name and pass/fail outcome must be kept exactly as recorded.
+            tests:
+              - ValidateHash_Run_ValidHashWorkflow_Passes
           - id: SpdxTool-OTS-TestResults-Trx
             title: DemaConsulting.TestResults shall provide test result serialization in TRX format.
             tags:

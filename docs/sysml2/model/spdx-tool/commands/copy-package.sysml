@@ -12,4 +12,8 @@ package SpdxTool_CopyPackage {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/copy-package.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency CopyPackage to OtsDependencies::SpdxModel;
+    dependency CopyPackage to OtsDependencies::YamlDotNet;
 }

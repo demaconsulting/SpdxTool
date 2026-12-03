@@ -13,5 +13,8 @@ sections:
                 justification: |
                   Self-validation of the copy-package command ensures it correctly copies
                   packages between SPDX documents after installation or deployment.
+                children:
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_CopyPackage

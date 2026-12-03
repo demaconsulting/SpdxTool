@@ -13,5 +13,7 @@ sections:
                 justification: |
                   Self-validation of the diagram command ensures it correctly generates
                   Mermaid diagrams from SPDX documents after installation or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_Diagram

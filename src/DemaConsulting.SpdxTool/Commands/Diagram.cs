@@ -21,6 +21,7 @@
 using System.Text;
 using DemaConsulting.SpdxModel;
 using DemaConsulting.SpdxTool.Spdx;
+using DemaConsulting.SpdxTool.Utility;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -132,13 +133,15 @@ public sealed class Diagram : Command
     ///     Loads the SPDX document, filters to package-to-package relationships only, optionally
     ///     excludes BuildToolOf/DevToolOf/TestToolOf relationships, and writes an erDiagram block to
     ///     the output file. Each relationship line uses "Name / Version" ||--|| "Name / Version" format.
-    ///     Writes the mermaid file to disk as a side effect; not thread-safe on the same output file.
+    ///     Writes the mermaid file to disk as a side effect, creating its folder when it does not exist;
+    ///     not thread-safe on the same output file.
     /// </remarks>
     /// <param name="spdxFile">SPDX document file name</param>
     /// <param name="mermaidFile">Mermaid diagram file name</param>
     /// <param name="tools">True to include build/dev/test tool relationships; false (default) to exclude them</param>
     /// <exception cref="CommandUsageException">Thrown when <paramref name="spdxFile"/> does not exist on disk (propagated from <see cref="Spdx.SpdxHelpers.LoadJsonDocument"/>).</exception>
-    /// <exception cref="System.IO.IOException">Thrown when <paramref name="spdxFile"/> cannot be read or <paramref name="mermaidFile"/> cannot be written.</exception>
+    /// <exception cref="System.IO.IOException">Thrown when <paramref name="spdxFile"/> cannot be read.</exception>
+    /// <exception cref="CommandErrorException">Thrown when the folder of <paramref name="mermaidFile"/> cannot be created or the file cannot be written.</exception>
     /// <exception cref="System.Text.Json.JsonException">Thrown when <paramref name="spdxFile"/> is not valid JSON.</exception>
     public static void GenerateDiagram(string spdxFile, string mermaidFile, bool tools = false)
     {
@@ -193,7 +196,15 @@ public sealed class Diagram : Command
             diagram.AppendLine($"  \"{from.Name} / {fromVersion}\" ||--|| \"{to.Name} / {toVersion}\" : \"{type}\"");
         }
 
-        // Write the diagram to the file
-        File.WriteAllText(mermaidFile, diagram.ToString());
+        // Write the diagram to the file, creating its folder when it does not exist
+        try
+        {
+            PathHelpers.CreateParentDirectory(mermaidFile);
+            File.WriteAllText(mermaidFile, diagram.ToString());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            throw new CommandErrorException($"Failed to write diagram file '{mermaidFile}': {ex.Message}", ex);
+        }
     }
 }

@@ -1,6 +1,6 @@
 ---
-# Quality/process requirements grouping SpdxTool's use of off-the-shelf (OTS) test,
-# build, and library dependencies. These requirements exist so that OTS-derived
+# Quality/process requirements grouping SpdxTool's use of off-the-shelf (OTS) build,
+# test, documentation, and lint tools. These requirements exist so that OTS-derived
 # requirements (which describe capabilities SpdxTool relies on from third-party or
 # sibling-repository components, not user-visible SpdxTool functionality) are not
 # reported as orphans by `dotnet reqstream --requirements requirements.yaml --enforce`.
@@ -8,13 +8,12 @@ sections:
   - title: Quality Requirements
     requirements:
       - id: SpdxTool-Quality-TestInfrastructure
-        title: The repository shall rely on xUnit, ReqStream, and TestResults to execute and trace tests.
+        title: The repository shall rely on xUnit and ReqStream to execute and trace tests.
         tags: [quality]
         justification: |
-          Automated testing depends on xUnit's execution/reporting capabilities,
+          Automated testing depends on xUnit's execution/reporting capabilities, and
           requirements traceability depends on ReqStream enforcing that every
-          requirement links to passing test evidence, and TRX/JUnit result files
-          depend on TestResults serialization. This grouping requirement links
+          requirement links to passing test evidence. This grouping requirement links
           those OTS requirements to the quality root so they participate in orphan
           detection without being falsely reported as disconnected from SpdxTool
           functionality.
@@ -28,8 +27,6 @@ sections:
           - SpdxTool-OTS-ReqStream-JustificationsReport
           - SpdxTool-OTS-ReqStream-TraceabilityMatrix
           - SpdxTool-OTS-ReqStream-EnforcementMode
-          - SpdxTool-OTS-TestResults-Trx
-          - SpdxTool-OTS-TestResults-JUnit
 
       - id: SpdxTool-Quality-BuildAndVersionTooling
         title: The repository shall rely on BuildMark and VersionMark to document build metadata and tool versions.
@@ -50,11 +47,14 @@ sections:
           - SpdxTool-OTS-VersionMark-MarkdownReport
 
       - id: SpdxTool-Quality-AnalysisTooling
-        title: The repository shall rely on SarifMark and SonarMark to document code-scanning and quality-gate results.
+        title: >-
+          The repository shall rely on SarifMark, SonarScanner, and SonarMark to document code-scanning
+          and quality-gate results.
         tags: [quality]
         justification: |
           Release documentation depends on SarifMark parsing CodeQL SARIF output
-          and rendering findings, and on SonarMark querying the SonarCloud API
+          and rendering findings, on SonarScanner submitting the analysis to SonarCloud,
+          and on SonarMark querying the SonarCloud API
           and rendering quality-gate results. This grouping requirement links
           those OTS requirements to the quality root so they participate in
           orphan detection without being falsely reported as disconnected from
@@ -66,25 +66,7 @@ sections:
           - SpdxTool-OTS-SonarMark
           - SpdxTool-OTS-SonarMark-ApiQuery
           - SpdxTool-OTS-SonarMark-MarkdownReport
-
-      - id: SpdxTool-Quality-CoreLibraryDependencies
-        title: The tool shall rely on SpdxModel, YamlDotNet, and NuGet.Caching to implement its core capabilities.
-        tags: [quality]
-        justification: |
-          Every SPDX command depends on the SpdxModel object model, JSON
-          serialization, and validation; workflow parsing depends on
-          YamlDotNet; and the run-workflow command's NuGet-embedded workflow
-          resolution depends on NuGet.Caching. This grouping requirement links
-          those OTS requirements to the quality root so they participate in
-          orphan detection without being falsely reported as disconnected from
-          SpdxTool functionality.
-        children:
-          - SpdxTool-OTS-SpdxModel-ObjectModel
-          - SpdxTool-OTS-SpdxModel-Serialization
-          - SpdxTool-OTS-SpdxModel-NtiaValidation
-          - SpdxTool-OTS-SpdxModel-SchemaValidation
-          - SpdxTool-OTS-YamlDotNet
-          - SpdxTool-OTS-NuGetCaching
+          - SpdxTool-OTS-SonarScanner-Analysis
 
       - id: SpdxTool-Quality-ArchitectureTraceability
         title: >-
@@ -104,3 +86,58 @@ sections:
         children:
           - SpdxTool-OTS-SysML2Tools-Lint
           - SpdxTool-OTS-SysML2Tools-Render
+
+      - id: SpdxTool-Quality-PeerReview
+        title: The repository shall rely on ReviewMark to plan, report, and enforce peer reviews of its files.
+        tags: [quality]
+        justification: |
+          Peer-review compliance depends on ReviewMark generating the review plan and
+          report, scanning the evidence index, and linting the review configuration.
+          This grouping requirement links those OTS requirements to the quality root
+          so they participate in orphan detection.
+        children:
+          - SpdxTool-OTS-ReviewMark-Operational
+          - SpdxTool-OTS-ReviewMark-PlanGeneration
+          - SpdxTool-OTS-ReviewMark-IndexScan
+          - SpdxTool-OTS-ReviewMark-WorkingDirectoryOverride
+          - SpdxTool-OTS-ReviewMark-Enforcement
+          - SpdxTool-OTS-ReviewMark-Elaboration
+          - SpdxTool-OTS-ReviewMark-Lint
+          - SpdxTool-OTS-ReviewMark-ReportGeneration
+
+      - id: SpdxTool-Quality-DocumentationGeneration
+        title: >-
+          The repository shall rely on Pandoc, WeasyPrint, CanvasNet, and FileAssert to generate and
+          check its release documents.
+        tags: [quality]
+        justification: |
+          The release documents are converted from Markdown to HTML by Pandoc (with
+          diagrams drawn by the CanvasNet filter), rendered to PDF by WeasyPrint, and
+          checked by FileAssert. This grouping requirement links those OTS requirements
+          to the quality root so they participate in orphan detection.
+        children:
+          - SpdxTool-OTS-Pandoc
+          - SpdxTool-OTS-Pandoc-Template
+          - SpdxTool-OTS-Pandoc-Toc
+          - SpdxTool-OTS-Pandoc-NumberSections
+          - SpdxTool-OTS-WeasyPrint
+          - SpdxTool-OTS-CanvasNet-PandocFilter
+          - SpdxTool-OTS-CanvasNet-Render
+          - SpdxTool-OTS-FileAssert-Operational
+          - SpdxTool-OTS-FileAssert-Validates
+
+      - id: SpdxTool-Quality-Linting
+        title: The repository shall lint its YAML, Markdown, and spelling on every CI run.
+        tags: [quality]
+        justification: |
+          CI runs lint.ps1 -All, which fails the build on YamlLint, LintMark, and
+          TextLint findings; CI does not fix files. Fixable problems are repaired
+          locally with fix.ps1 before the change is pushed. This grouping requirement
+          links those OTS requirements to the quality root so they participate in
+          orphan detection.
+        children:
+          - SpdxTool-OTS-YamlLint-Lint
+          - SpdxTool-OTS-YamlLint-Fix
+          - SpdxTool-OTS-LintMark-Lint
+          - SpdxTool-OTS-LintMark-Fix
+          - SpdxTool-OTS-TextLint-SpellCheck

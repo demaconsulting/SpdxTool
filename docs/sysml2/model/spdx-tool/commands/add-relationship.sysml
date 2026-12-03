@@ -12,4 +12,8 @@ package SpdxTool_AddRelationship {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/add-relationship.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency AddRelationship to OtsDependencies::SpdxModel;
+    dependency AddRelationship to OtsDependencies::YamlDotNet;
 }

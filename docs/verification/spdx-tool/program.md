@@ -38,3 +38,10 @@ the options are parsed. This scenario is tested by `Program_Main_HelpVerb_Prints
 **MissingCommandError**: the program entry point reports a usage error and exits with code 1
 when invoked without a command or recognized option. This scenario is tested by
 `SpdxTool_Program_Run_NoArguments_WritesErrorAndUsage`.
+
+**Expected errors**: a failure caused by arguments, files, input data, or the network is reported as
+`Error: {message}` with exit code 1, and programming errors are not classified as expected. This
+scenario is tested by `Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`,
+`Program_Main_LogFlagFollowedByOption_ReportsMissingValue`,
+`Program_IsExpectedError_ExpectedFailure_ReturnsTrue`, and
+`Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.

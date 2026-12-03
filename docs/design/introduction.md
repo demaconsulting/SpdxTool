@@ -39,8 +39,9 @@ diagram or the prose below. The model contains both systems: **SpdxTool**
 Program, Context, and HelpCommand units, and **SpdxToolTargets** (DemaConsulting.SpdxTool.Targets)
 with its TargetsSingle (`build/`) and TargetsMulti (`buildMultiTargeting/`) units. The runtime OTS
 packages (DemaConsulting.SpdxModel, DemaConsulting.NuGet.Caching, DemaConsulting.TestResults,
-DemaConsulting.HelpCards, and YamlDotNet) are modeled as parts of SpdxTool; the test-framework and
-CI pipeline OTS items are documented in `docs/design/ots.md` rather than modeled as parts.
+DemaConsulting.HelpCards, and YamlDotNet) are modeled as parts of SpdxTool; the OTS tools that build,
+test, and document the program are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`,
+shown in `docs/design/ots.md`.
 
 ![Software Structure](SoftwareStructureView.svg)
 
@@ -138,7 +139,8 @@ linkage with the parent `spdx-tool.yaml`.
 
 OTS items: `docs/design/ots.md` and `docs/design/ots/{ots-name}.md` — integration and usage
 design; `docs/verification/ots.md` and `docs/verification/ots/{ots-name}.md` — verification
-evidence; `docs/reqstream/ots/{ots-name}.yaml` — requirements.
+evidence; `docs/reqstream/ots/{ots-name}.yaml` — requirements. OTS tools use the same paths under
+`ots/tools/` (for example `docs/reqstream/ots/tools/{tool-name}.yaml`).
 
 Shared packages: N/A — no shared packages are consumed from other repositories in this program.
 

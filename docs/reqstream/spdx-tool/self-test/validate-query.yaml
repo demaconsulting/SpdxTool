@@ -14,5 +14,7 @@ sections:
                   Self-validation of the query command ensures it correctly executes
                   external programs and extracts values from their output after installation
                   or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_Query

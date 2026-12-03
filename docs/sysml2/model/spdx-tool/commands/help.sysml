@@ -12,4 +12,7 @@ package SpdxTool_Help {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/help.yaml");
         }
     }
+
+    // Reads its workflow step inputs through YamlDotNet
+    dependency Help to OtsDependencies::YamlDotNet;
 }

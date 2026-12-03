@@ -38,3 +38,12 @@ command-line flag. This scenario is tested by `SpdxTool_SelfTest_ValidateFlag_Su
 `Context.ValidationFile` has an unsupported extension. This scenario is tested at the unit level by
 `SelfTest_Validate_UnsupportedResultExtension_ReportsError`
 and at the system level by `SpdxTool_SelfTest_UnsupportedResultExtension_ReportsError`.
+
+**Results file folder**: a results file in a missing folder is written after the folder is created,
+and a folder blocked by a file is reported as `Error: Failed to write results file:` with exit
+code 1. This scenario is tested by `SelfTest_Validate_WithResultInMissingFolder_WritesFile` and
+`SelfTest_Validate_ResultFolderCannotBeCreated_ReportsError`.
+
+**Information table width**: the header, separator, and information rows of the system-information
+table have the same width. This scenario is tested by
+`SelfTest_Validate_InformationTable_AllRowsHaveSameWidth`.

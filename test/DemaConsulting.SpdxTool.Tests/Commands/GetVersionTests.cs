@@ -23,6 +23,7 @@ namespace DemaConsulting.SpdxTool.Tests.Commands;
 /// <summary>
 ///     Tests for the 'get-version' command
 /// </summary>
+[Collection("CommandSequential")]
 public class GetVersionTests
 {
     /// <summary>

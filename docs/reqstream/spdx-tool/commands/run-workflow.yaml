@@ -25,6 +25,7 @@ sections:
                   - SpdxTool-Commands-RunWorkflow-MalformedArgument
                   - SpdxTool-Commands-RunWorkflow-VerboseOutput
                   - SpdxTool-Commands-RunWorkflow-DisplayName
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - RunWorkflow_Run_ValidWorkflowFile_ExecutesWorkflow
                   - RunWorkflow_Run_WithDefaultParameters_UsesDefaults
@@ -41,6 +42,8 @@ sections:
                   Users need to reference workflow files stored in NuGet packages so that
                   workflows can be versioned, distributed, and cached locally rather than
                   downloaded on every run.
+                children:
+                  - SpdxTool-OTS-NuGetCaching
                 tests:
                   - RunWorkflow_Run_NuGetWorkflow_ExecutesWorkflow
 

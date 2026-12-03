@@ -1,6 +1,5 @@
 package SpdxTool_HelpCommand {
     private import SoftwareItemMetadata::*;
-    private import OtsDependencies::*;
 
     part def HelpCommand {
         doc /* Built-in help command: answers the help verb from embedded help cards before option parsing. */
@@ -15,5 +14,5 @@ package SpdxTool_HelpCommand {
     }
 
     // Serves the help command from the cards embedded in the assembly
-    dependency HelpCommand to HelpCards;
+    dependency HelpCommand to OtsDependencies::HelpCards;
 }

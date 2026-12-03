@@ -62,3 +62,18 @@ sections:
               - SpdxTool-Context-ErrorCount
             tests:
               - SpdxTool_Usage_NoArguments_DisplaysError
+
+          - id: SpdxTool-Program-ExpectedErrors
+            title: >-
+              The Program class shall report a failure caused by arguments, files, input data, or the network
+              as a single `Error:` line and exit code 1.
+            justification: |
+              These failures come from what the user supplied, so they are reported as a plain message
+              rather than with a stack trace. Any other failure is still reported as an unexpected error.
+              The `Program_Main_*` tests verify the report and exit code end to end; the
+              `Program_IsExpectedError_*` tests verify which failure types take that path.
+            tests:
+              - Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne
+              - Program_Main_LogFlagFollowedByOption_ReportsMissingValue
+              - Program_IsExpectedError_ExpectedFailure_ReturnsTrue
+              - Program_IsExpectedError_UnexpectedFailure_ReturnsFalse

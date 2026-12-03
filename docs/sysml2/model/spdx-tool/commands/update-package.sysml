@@ -12,4 +12,8 @@ package SpdxTool_UpdatePackage {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/update-package.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency UpdatePackage to OtsDependencies::SpdxModel;
+    dependency UpdatePackage to OtsDependencies::YamlDotNet;
 }

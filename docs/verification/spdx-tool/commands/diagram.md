@@ -73,3 +73,8 @@ a boolean. This scenario is tested by `Diagram_Run_InvalidToolsInput_ReportsErro
 **UnspecifiedVersionFallback**: the unit uses `"unspecified"` as the version label in the generated
 diagram when a package has no `versionInfo`. This scenario is tested by
 `Diagram_Run_PackageWithoutVersion_UsesUnspecifiedFallback`.
+
+**Output folder**: the mermaid file is written into a folder that does not exist yet, and a folder
+blocked by a file is reported as a command error. This scenario is tested by
+`Diagram_GenerateDiagram_MissingOutputFolder_CreatesFolder` and
+`Diagram_GenerateDiagram_OutputFolderIsFile_ThrowsCommandErrorException`.

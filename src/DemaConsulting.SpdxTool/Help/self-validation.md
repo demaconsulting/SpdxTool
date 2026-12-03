@@ -43,7 +43,8 @@ every test passes. `--depth` sets the level of the report heading.
 **Results files.** `--result <file>` (or `-r`) also writes the outcome;
 the extension chooses the format. `.trx` writes a Visual Studio TRX file
 and `.xml` writes JUnit XML, both readable by CI test-report tasks. Any
-other extension is an error after the tests ran ([[#bad-extension]]).
+other extension is an error after the tests ran ([[#bad-extension]]). A
+missing folder of the file is created.
 
 **Evidence.** The tests have stable names that a requirements file can
 list as the tests that prove the tool works in its environment:

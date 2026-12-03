@@ -63,6 +63,7 @@ sections:
               - SpdxTool_Log_ShortFlag_WritesOutputToFile
               - SpdxTool_Log_LongFlag_WritesOutputToFile
               - SpdxTool_Log_SilentFlag_WritesToLogButNotConsole
+              - Context_Create_LogFlag_MissingFolder_CreatesLogFile
           - id: SpdxTool-Context-DefaultDepth
             title: Context shall default the depth to 1 when the --depth flag is not specified.
             justification: |
@@ -87,3 +88,18 @@ sections:
               path immediately ensures users detect configuration mistakes during invocation.
             tests:
               - Context_Create_InvalidLogFilePath_ThrowsInvalidOperationException
+              - Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException
+
+          - id: SpdxTool-Context-MissingOptionValue
+            title: >-
+              The Context class shall reject an option that takes a value when the value is missing or is
+              another option of the tool.
+            justification: |
+              A command line such as `--log --silent` is a mistake: taking `--silent` as the log file name
+              would create a stray file and silently drop the silent flag. Values that start with `-` but
+              are not options of the tool are still accepted.
+            tests:
+              - Context_Create_WithLogFlagMissingFilename_ThrowsInvalidOperationException
+              - Context_Create_LogFlag_FollowedByOption_ThrowsInvalidOperationException
+              - Context_Create_ResultFlag_FollowedByOption_ThrowsInvalidOperationException
+              - Context_Create_ResultFlag_DashPrefixedValue_SetsValidationFile

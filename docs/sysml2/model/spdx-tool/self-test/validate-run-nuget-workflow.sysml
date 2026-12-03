@@ -12,4 +12,7 @@ package SpdxTool_ValidateRunNuGetWorkflow {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-run-nuget-workflow.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateRunNuGetWorkflow to OtsDependencies::TestResults;
 }

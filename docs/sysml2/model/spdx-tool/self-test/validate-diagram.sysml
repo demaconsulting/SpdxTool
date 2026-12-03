@@ -12,4 +12,7 @@ package SpdxTool_ValidateDiagram {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-diagram.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateDiagram to OtsDependencies::TestResults;
 }

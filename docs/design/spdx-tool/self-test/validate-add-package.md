@@ -24,7 +24,7 @@ wrong package IDs to exercise the ContentMismatch path deterministically.
 > before running. This is required because `DoValidate` creates and deletes `validate.tmp` relative
 > to the current directory; without isolation, concurrent or sequential test runs could collide on the
 > same `validate.tmp` path in the repository root. The success test omits this step because it relies
-> on the `SelfTestValidation` collection serializing test execution, but the failure tests additionally
+> on the `CommandSequential` collection serializing test execution, but the failure tests additionally
 > need to guarantee a clean working directory that is not shared with other in-flight tests.
 
 #### Key Methods

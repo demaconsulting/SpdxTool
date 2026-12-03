@@ -12,4 +12,7 @@ package SpdxTool_Command {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/command.yaml");
         }
     }
+
+    // Reads workflow step inputs from YamlDotNet mapping nodes
+    dependency Command to OtsDependencies::YamlDotNet;
 }

@@ -24,6 +24,7 @@ sections:
               - SpdxTool-Utility-Wildcard
               - SpdxTool-Utility-Wildcard-Timeout
               - SpdxTool-Utility-Wildcard-NullArgs
+              - SpdxTool-Utility-OutputFolder
             tests:
               - TemporaryDirectory_Constructor_CreatesDirectory
               - PathHelpers_SafePathCombine_ValidPaths_CombinesCorrectly

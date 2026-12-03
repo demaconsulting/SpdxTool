@@ -19,6 +19,7 @@ sections:
                   - SpdxTool-Commands-GetVersion-PackageNotFound
                   - SpdxTool-Commands-GetVersion-MissingWorkflowSpdx
                   - SpdxTool-Commands-GetVersion-MissingWorkflowOutput
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - GetVersion_Run_OnCommandLine_ReturnsPackageVersion
                   - GetVersion_Run_InWorkflow_ReturnsPackageVersion
