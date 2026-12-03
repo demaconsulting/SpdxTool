@@ -72,3 +72,5 @@ name). Callers report these as expected errors.
   resolving them against the package cache root
 - Context, SelfTest Validate, Diagram, and ToMarkdown — call CreateParentDirectory before writing the
   log, results, diagram, and Markdown files
+- TemporaryDirectory — calls SafePathCombine to create its directory under the base folder and to
+  resolve file paths inside it

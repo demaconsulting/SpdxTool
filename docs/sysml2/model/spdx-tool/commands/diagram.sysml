@@ -1,5 +1,6 @@
 package SpdxTool_Diagram {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_PathHelpers::*;
 
     part def Diagram {
         doc /* Command that generates a Mermaid entity-relationship diagram from the package relationships in an SPDX document. */
@@ -16,4 +17,7 @@ package SpdxTool_Diagram {
     // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
     dependency Diagram to OtsDependencies::SpdxModel;
     dependency Diagram to OtsDependencies::YamlDotNet;
+
+    // Creates the folder of the Mermaid file through PathHelpers before writing it
+    dependency Diagram to PathHelpers;
 }

@@ -38,6 +38,8 @@ the `Toolchain` in `docs/sysml2/model/tools.sysml`, and their design documents a
 - **DemaConsulting.ReviewMark**: generates the review plan and report from `.reviewmark.yaml`
 - **DemaConsulting.SarifMark**: converts CodeQL SARIF results to a markdown report
 - **DemaConsulting.SonarMark**: generates a SonarCloud quality report
+- **Microsoft.Sbom.Targets**: generates the SPDX SBOM of each published package during
+  `dotnet pack`
 - **dotnet-sonarscanner**: submits the static analysis and coverage of the build to SonarCloud
 - **DemaConsulting.SysML2Tools.Tool**: lints the SysML2 architecture model and renders its design
   views
@@ -56,6 +58,10 @@ package as dependencies.
 xUnit is referenced only in test project files and is never included in the published NuGet
 packages. It discovers and executes test methods and writes TRX result files that feed into
 coverage reporting and requirements traceability.
+
+Microsoft.Sbom.Targets is a private build-time package reference (`PrivateAssets="All"`) of the
+tool and Targets project files. It runs during `dotnet pack` and writes the SBOM into each package,
+but it is not a dependency of the published packages and never ships.
 
 The other OTS tools are local dotnet tools pinned in `.config/dotnet-tools.json`. They run in the
 GitHub Actions workflow or in `lint.ps1` and `fix.ps1`, read files produced by earlier steps

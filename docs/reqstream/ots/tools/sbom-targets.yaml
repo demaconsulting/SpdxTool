@@ -1,0 +1,25 @@
+---
+# Microsoft.Sbom.Targets OTS requirements
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: Microsoft.Sbom.Targets Requirements
+        requirements:
+          - id: SpdxTool-OTS-SbomTargets-Generation
+            title: >-
+              Microsoft.Sbom.Targets shall generate an SPDX SBOM inside the NuGet package during
+              dotnet pack when GenerateSBOM is true.
+            tags:
+              - ots
+            justification: |
+              Microsoft.Sbom.Targets is a private build-time package reference of the
+              DemaConsulting.SpdxTool and DemaConsulting.SpdxTool.Targets projects. Its
+              GenerateSbomTarget runs after Pack and writes the SPDX SBOM of each published
+              package to _manifest/spdx_2.2/manifest.spdx.json inside the .nupkg; the SpdxTool
+              Targets then decorate that SBOM. The Targets tests pack fixture projects that
+              reference Microsoft.Sbom.Targets with GenerateSBOM enabled and assert that the
+              packed .nupkg contains the SBOM manifest, which demonstrates the generation on
+              every pipeline run.
+            tests:
+              - SpdxToolTargets_DecorateSbom_SingleTfm_True_DecoratesSbom
+              - SpdxToolTargets_DecorateSbom_MultiTfm_True_DecoratesSbom

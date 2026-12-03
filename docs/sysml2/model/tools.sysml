@@ -14,6 +14,7 @@ package OtsTools {
         part reqStream : ReqStream;
         part reviewMark : ReviewMark;
         part sarifMark : SarifMark;
+        part sbomTargets : SbomTargets;
         part sonarMark : SonarMark;
         part sonarScanner : SonarScanner;
         part sysml2Tools : SysML2Tools;
@@ -161,6 +162,16 @@ package OtsTools {
             designFiles = ("docs/design/ots/tools/weasyprint.md");
             verificationFiles = ("docs/verification/ots/tools/weasyprint.md");
             requirementFiles = ("docs/reqstream/ots/tools/weasyprint.yaml");
+        }
+    }
+
+    part def SbomTargets {
+        doc /* OTS tool: Microsoft.Sbom.Targets, private build-time package that generates the SBOM of each published package during dotnet pack. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/tools/sbom-targets.md");
+            verificationFiles = ("docs/verification/ots/tools/sbom-targets.md");
+            requirementFiles = ("docs/reqstream/ots/tools/sbom-targets.yaml");
         }
     }
 

@@ -79,6 +79,7 @@ reported through Context.WriteError, so it follows `--silent` and `--log` and se
 
 - **Context** — provides output and error streams and the ValidationFile property.
 - **Program** — provides the Version constant and the Run method invoked by RunSpdxTool.
+- **PathHelpers** — creates the folder of the results file before it is written.
 - **TestResults / TestResult / TestOutcome** — from DemaConsulting.TestResults; used to collect results.
 - **TrxSerializer** — from DemaConsulting.TestResults.IO; serializes results to TRX format.
 - **JUnitSerializer** — from DemaConsulting.TestResults.IO; serializes results to JUnit XML format.
