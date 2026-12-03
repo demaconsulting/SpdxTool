@@ -12,4 +12,8 @@ package SpdxTool_ToMarkdown {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/to-markdown.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency ToMarkdown to OtsDependencies::SpdxModel;
+    dependency ToMarkdown to OtsDependencies::YamlDotNet;
 }

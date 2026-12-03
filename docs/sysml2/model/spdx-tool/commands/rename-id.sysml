@@ -12,4 +12,8 @@ package SpdxTool_RenameId {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/rename-id.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency RenameId to OtsDependencies::SpdxModel;
+    dependency RenameId to OtsDependencies::YamlDotNet;
 }

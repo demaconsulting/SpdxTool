@@ -63,6 +63,10 @@ sections:
                 justification: |
                   Producing machine-readable result files enables CI pipelines and reporting
                   tools to consume self-test outcomes.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
+                  - SpdxTool-OTS-TestResults-Trx
+                  - SpdxTool-OTS-TestResults-JUnit
                 tests:
                   - SelfTest_Validate_WithTrxResult_GeneratesTrxFile
                   - SelfTest_Validate_WithJUnitResult_GeneratesJUnitFile

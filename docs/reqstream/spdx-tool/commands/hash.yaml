@@ -120,6 +120,8 @@ sections:
                 justification: |
                   Workflow users must be able to generate and verify hashes via YAML step
                   configuration.
+                children:
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - Hash_Run_InWorkflow_GeneratesHash
 

@@ -13,5 +13,8 @@ sections:
                 justification: |
                   Self-validation of the update-package command ensures it correctly updates
                   package metadata in SPDX documents after installation or deployment.
+                children:
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_UpdatePackage

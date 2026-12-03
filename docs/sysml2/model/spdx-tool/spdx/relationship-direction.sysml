@@ -12,4 +12,7 @@ package SpdxTool_RelationshipDirection {
             requirementFiles = ("docs/reqstream/spdx-tool/spdx/relationship-direction.yaml");
         }
     }
+
+    // Maps SpdxModel relationship types to traversal directions
+    dependency RelationshipDirection to OtsDependencies::SpdxModel;
 }

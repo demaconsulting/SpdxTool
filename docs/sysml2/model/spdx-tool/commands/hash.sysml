@@ -12,4 +12,7 @@ package SpdxTool_Hash {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/hash.yaml");
         }
     }
+
+    // Reads its workflow step inputs through YamlDotNet
+    dependency Hash to OtsDependencies::YamlDotNet;
 }

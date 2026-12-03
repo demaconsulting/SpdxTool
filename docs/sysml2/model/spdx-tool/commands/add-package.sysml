@@ -12,4 +12,8 @@ package SpdxTool_AddPackage {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/add-package.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency AddPackage to OtsDependencies::SpdxModel;
+    dependency AddPackage to OtsDependencies::YamlDotNet;
 }

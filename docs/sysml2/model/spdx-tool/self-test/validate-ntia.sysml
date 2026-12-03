@@ -12,4 +12,7 @@ package SpdxTool_ValidateNtia {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-ntia.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateNtia to OtsDependencies::TestResults;
 }

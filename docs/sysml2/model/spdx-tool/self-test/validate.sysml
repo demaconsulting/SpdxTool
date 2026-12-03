@@ -11,4 +11,7 @@ package SpdxTool_SelfTestValidate {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate.yaml");
         }
     }
+
+    // Collects step outcomes in a TestResults collection and serializes it to TRX or JUnit
+    dependency SelfTestValidate to OtsDependencies::TestResults;
 }

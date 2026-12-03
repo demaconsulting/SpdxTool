@@ -19,6 +19,7 @@ sections:
                   - SpdxTool-Commands-Diagram-ToolsFilter
                   - SpdxTool-Commands-Diagram-UnspecifiedVersion
                   - SpdxTool-Commands-Diagram-Validate
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
                 tests:
                   - Diagram_Run_ValidSpdxFile_GeneratesDiagram
                   - Diagram_Run_WithToolsOption_GeneratesDiagramWithTools
@@ -32,6 +33,8 @@ sections:
                 justification: |
                   Workflow users need to generate Mermaid diagrams as part of automated
                   pipelines using structured YAML inputs rather than positional CLI arguments.
+                children:
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - Diagram_Run_InWorkflow_GeneratesDiagram
 

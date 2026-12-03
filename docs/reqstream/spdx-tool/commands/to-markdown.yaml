@@ -22,6 +22,7 @@ sections:
                   - SpdxTool-Commands-ToMarkdown-YamlMissingSpdxInput
                   - SpdxTool-Commands-ToMarkdown-YamlMissingMarkdownInput
                   - SpdxTool-Commands-ToMarkdown-WorkflowInvocation
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
                 tests:
                   - ToMarkdown_Run_ValidSpdxFile_GeneratesMarkdown
 
@@ -92,5 +93,7 @@ sections:
                 justification: |
                   Workflow YAML invocation is a primary usage pattern. Verifying it works
                   end-to-end ensures the command integrates correctly with the workflow engine.
+                children:
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - ToMarkdown_Run_InWorkflow_GeneratesMarkdown

@@ -12,4 +12,7 @@ package SpdxTool_Print {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/print.yaml");
         }
     }
+
+    // Reads its workflow step inputs through YamlDotNet
+    dependency Print to OtsDependencies::YamlDotNet;
 }

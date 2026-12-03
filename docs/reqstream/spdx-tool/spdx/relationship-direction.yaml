@@ -24,5 +24,7 @@ sections:
                   determines how the relationship graph is traversed. The mapping is encoded
                   once in RelationshipDirectionExtensions.GetDirection and shared by all
                   commands that perform graph traversal.
+                children:
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
                 tests:
                   - RelationshipDirectionExtensions_GetDirection_UnmappedRelationshipType_ReturnsSibling

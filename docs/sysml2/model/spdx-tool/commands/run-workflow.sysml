@@ -12,4 +12,8 @@ package SpdxTool_RunWorkflow {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/run-workflow.yaml");
         }
     }
+
+    // Parses workflow files with YamlDotNet and fetches NuGet-hosted workflows through NuGet.Caching
+    dependency RunWorkflow to OtsDependencies::YamlDotNet;
+    dependency RunWorkflow to OtsDependencies::NuGetCaching;
 }

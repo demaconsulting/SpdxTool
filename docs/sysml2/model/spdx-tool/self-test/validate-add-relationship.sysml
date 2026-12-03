@@ -12,4 +12,8 @@ package SpdxTool_ValidateAddRelationship {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-add-relationship.yaml");
         }
     }
+
+    // Inspects the resulting SPDX document through SpdxModel and records its outcome in TestResults
+    dependency ValidateAddRelationship to OtsDependencies::SpdxModel;
+    dependency ValidateAddRelationship to OtsDependencies::TestResults;
 }

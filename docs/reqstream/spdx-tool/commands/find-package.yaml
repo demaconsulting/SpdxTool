@@ -20,6 +20,8 @@ sections:
                   - SpdxTool-Commands-FindPackage-NoMatch
                   - SpdxTool-Commands-FindPackage-MultipleMatch
                   - SpdxTool-Commands-FindPackage-WildcardCriteria
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - FindPackage_Run_ByNameOnCommandLine_FindsPackage
                   - FindPackage_Run_ByName_FindsPackage

@@ -12,4 +12,8 @@ package SpdxTool_Diagram {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/diagram.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency Diagram to OtsDependencies::SpdxModel;
+    dependency Diagram to OtsDependencies::YamlDotNet;
 }

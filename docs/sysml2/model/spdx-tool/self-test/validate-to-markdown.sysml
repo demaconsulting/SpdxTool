@@ -12,4 +12,7 @@ package SpdxTool_ValidateToMarkdown {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-to-markdown.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateToMarkdown to OtsDependencies::TestResults;
 }

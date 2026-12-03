@@ -12,4 +12,8 @@ package SpdxTool_CommandsValidate {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/validate.yaml");
         }
     }
+
+    // Validates documents with the SpdxModel schema and NTIA checks and reads workflow steps through YamlDotNet
+    dependency CommandsValidate to OtsDependencies::SpdxModel;
+    dependency CommandsValidate to OtsDependencies::YamlDotNet;
 }

@@ -6,51 +6,64 @@ developed within this program.
 
 ## Categories
 
-OTS items fall into three categories:
+OTS items fall into two categories:
 
-**Runtime NuGet package dependencies** — libraries consumed at runtime by the local systems and
-distributed as transitive dependencies in the published NuGet packages:
+**Runtime OTS items** are libraries linked into DemaConsulting.SpdxTool and distributed as
+dependencies of the published NuGet package. They are parts of the SpdxTool system in the SysML2
+model, and each unit that uses one declares a dependency on it:
 
-- **YamlDotNet** — YAML deserialization for workflow input files
-- **DemaConsulting.SpdxModel** — SPDX document object model and JSON serialization
-- **DemaConsulting.NuGet.Caching** — NuGet package metadata caching for the run-workflow command
-- **DemaConsulting.TestResults** — TRX and JUnit XML serialization for the SelfTest subsystem
-- **DemaConsulting.HelpCards** — built-in help cards for the `help` command, selected because it
+- **YamlDotNet**: YAML deserialization for workflow input files
+- **DemaConsulting.SpdxModel**: SPDX document object model, JSON serialization, and validation
+- **DemaConsulting.NuGet.Caching**: NuGet package caching for the run-workflow command
+- **DemaConsulting.TestResults**: test result collection and TRX and JUnit XML serialization for
+  the SelfTest subsystem
+- **DemaConsulting.HelpCards**: built-in help cards for the `help` command, selected because it
   serves the help from Markdown cards embedded in the tool assembly and ships the test helpers
   that validate the cards and run their command examples against the built tool
 
-**Test framework** — library consumed only by test projects and never included in the published
-product:
+**OTS tools** build, test, document, and check the program but never ship. They are the parts of
+the `Toolchain` in `docs/sysml2/model/tools.sysml`, and their design documents are in
+`docs/design/ots/tools/`:
 
-- **xUnit** — unit test execution and result reporting
+![OTS Tools](ToolchainView.svg)
 
-**CI pipeline tools** — dotnet tools invoked by the GitHub Actions build pipeline and not part of
-the deployed product:
-
-- **DemaConsulting.BuildMark** — generates build-notes documentation from GitHub Actions metadata
-- **DemaConsulting.ReqStream** — enforces requirements traceability against test evidence
-- **DemaConsulting.VersionMark** — captures and publishes tool-version information
-- **DemaConsulting.SarifMark** — converts CodeQL SARIF results to a markdown report
-- **DemaConsulting.SonarMark** — generates a SonarCloud quality report
-- **DemaConsulting.SysML2Tools** — lints the SysML2 architecture model and renders its design views
+- **xUnit**: unit test execution and result reporting
+- **DemaConsulting.BuildMark**: generates build-notes documentation from GitHub Actions metadata
+- **DemaConsulting.CanvasNet.Tool**: renders document diagrams through its Pandoc filter and draws
+  the hero image
+- **DemaConsulting.FileAssert**: asserts the content of the generated documents and diagrams
+- **DemaConsulting.LintMark**: lints and auto-fixes Markdown files
+- **DemaConsulting.PandocTool**: converts the Markdown documents to HTML
+- **DemaConsulting.ReqStream**: enforces requirements traceability against test evidence
+- **DemaConsulting.ReviewMark**: generates the review plan and report from `.reviewmark.yaml`
+- **DemaConsulting.SarifMark**: converts CodeQL SARIF results to a markdown report
+- **DemaConsulting.SonarMark**: generates a SonarCloud quality report
+- **dotnet-sonarscanner**: submits the static analysis and coverage of the build to SonarCloud
+- **DemaConsulting.SysML2Tools.Tool**: lints the SysML2 architecture model and renders its design
+  views
+- **DemaConsulting.TextLint.Tool**: spell-checks documentation, configuration, and source files
+- **DemaConsulting.VersionMark**: captures and publishes tool-version information
+- **DemaConsulting.WeasyPrintTool**: converts the HTML documents to PDF
+- **DemaConsulting.YamlLint.Tool**: lints and auto-fixes YAML files
 
 ## Integration Strategy
 
-Runtime NuGet packages are declared as package references in the project files of the consuming
-systems and are loaded by the .NET runtime at process startup. No explicit initialization or
-disposal is required unless noted in the individual design documents. They are included in the
-distributed NuGet packages as transitive dependencies.
+Runtime OTS items are declared as package references in the project file of the tool and are
+loaded by the .NET runtime at process startup. No explicit initialization or disposal is required
+unless noted in the individual design documents. They are included in the distributed NuGet
+package as dependencies.
 
-The test framework is referenced only in test project files and is never included in the published
-NuGet packages. xUnit discovers and executes test methods via the `xunit.runner.visualstudio`
-adapter and writes TRX result files that feed into coverage reporting and requirements
-traceability.
+xUnit is referenced only in test project files and is never included in the published NuGet
+packages. It discovers and executes test methods and writes TRX result files that feed into
+coverage reporting and requirements traceability.
 
-CI pipeline tools are installed as global dotnet tools in the GitHub Actions workflow environment.
-They read files produced by earlier pipeline steps — SPDX documents, TRX result files, SARIF
-output — and write markdown artifacts to the release bundle. They have no runtime dependency on
-the local systems and do not affect the distributed product.
+The other OTS tools are local dotnet tools pinned in `.config/dotnet-tools.json`. They run in the
+GitHub Actions workflow or in `lint.ps1` and `fix.ps1`, read files produced by earlier steps
+(SPDX documents, TRX result files, SARIF output, Markdown sources), and write reports and
+documents to the release bundle. They have no runtime dependency on the local systems and do not
+affect the distributed product.
 
-Individual integration and usage designs for each OTS item are documented in the OTS design
-subfolder. OTS requirements are recorded in the YAML files under `docs/reqstream/ots/`.
-Verification evidence is recorded in `docs/verification/ots/`.
+Individual integration and usage designs are in `docs/design/ots/` (runtime OTS) and
+`docs/design/ots/tools/` (OTS tools). OTS requirements are recorded in `docs/reqstream/ots/` and
+`docs/reqstream/ots/tools/`, and verification evidence in `docs/verification/ots/` and
+`docs/verification/ots/tools/`.

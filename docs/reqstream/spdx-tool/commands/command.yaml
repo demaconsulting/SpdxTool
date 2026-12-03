@@ -36,6 +36,8 @@ sections:
                   Command implementations read their arguments from YAML mapping nodes.
                   Centralizing GetMapString ensures null is returned for missing entries and
                   variable expansion is applied uniformly across all commands.
+                children:
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - Command_GetMapString_MissingEntry_ReturnsNull
                   - Command_GetMapString_WithVariableExpansion_ReturnsExpanded

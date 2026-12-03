@@ -14,5 +14,7 @@ sections:
                   Self-validation of NTIA minimum elements checking ensures the validate
                   command correctly identifies NTIA-compliant and non-compliant SPDX
                   documents after installation or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_Ntia

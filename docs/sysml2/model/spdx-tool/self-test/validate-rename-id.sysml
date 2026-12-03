@@ -12,4 +12,8 @@ package SpdxTool_ValidateRenameId {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-rename-id.yaml");
         }
     }
+
+    // Inspects the resulting SPDX document through SpdxModel and records its outcome in TestResults
+    dependency ValidateRenameId to OtsDependencies::SpdxModel;
+    dependency ValidateRenameId to OtsDependencies::TestResults;
 }

@@ -17,6 +17,7 @@ sections:
                 children:
                   - SpdxTool-SelfTest-Basic-ValidAccepted
                   - SpdxTool-SelfTest-Basic-InvalidRejected
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_Basic
 

@@ -12,4 +12,8 @@ package SpdxTool_ValidateAddPackage {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-add-package.yaml");
         }
     }
+
+    // Inspects the resulting SPDX document through SpdxModel and records its outcome in TestResults
+    dependency ValidateAddPackage to OtsDependencies::SpdxModel;
+    dependency ValidateAddPackage to OtsDependencies::TestResults;
 }

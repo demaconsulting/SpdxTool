@@ -12,4 +12,7 @@ package SpdxTool_GetVersion {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/get-version.yaml");
         }
     }
+
+    // Reads its workflow step inputs through YamlDotNet
+    dependency GetVersion to OtsDependencies::YamlDotNet;
 }

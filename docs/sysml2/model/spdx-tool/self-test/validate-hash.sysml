@@ -12,4 +12,7 @@ package SpdxTool_ValidateHash {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-hash.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateHash to OtsDependencies::TestResults;
 }

@@ -12,4 +12,7 @@ package SpdxTool_ValidateBasic {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-basic.yaml");
         }
     }
+
+    // Records its outcome in the TestResults collection
+    dependency ValidateBasic to OtsDependencies::TestResults;
 }

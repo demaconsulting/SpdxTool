@@ -12,4 +12,8 @@ package SpdxTool_FindPackage {
             requirementFiles = ("docs/reqstream/spdx-tool/commands/find-package.yaml");
         }
     }
+
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    dependency FindPackage to OtsDependencies::SpdxModel;
+    dependency FindPackage to OtsDependencies::YamlDotNet;
 }

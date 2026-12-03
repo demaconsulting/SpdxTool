@@ -16,6 +16,8 @@ sections:
                 children:
                   - SpdxTool-Commands-Validate-MissingInput
                   - SpdxTool-Commands-Validate-NtiaMinimum
+                  - SpdxTool-OTS-SpdxModel-SchemaValidation
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - Validate_DoValidate_ValidSpdxFile_ReturnsNoErrors
                   - Validate_Run_ValidSpdxDocument_Succeeds
@@ -40,6 +42,8 @@ sections:
                   The NTIA (National Telecommunications and Information Administration) has
                   defined minimum elements for SBOM. Users need to verify compliance with
                   these requirements for regulatory and industry standards.
+                children:
+                  - SpdxTool-OTS-SpdxModel-NtiaValidation
                 tests:
                   - Validate_DoValidate_NtiaMinimumValid_ReturnsNoErrors
                   - Validate_Run_NtiaValidDocument_Succeeds

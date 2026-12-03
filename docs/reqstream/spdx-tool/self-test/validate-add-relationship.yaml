@@ -15,5 +15,8 @@ sections:
                 justification: |
                   Self-validation of the add-relationship command ensures it correctly adds
                   relationships between SPDX elements after installation or deployment.
+                children:
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_AddRelationship

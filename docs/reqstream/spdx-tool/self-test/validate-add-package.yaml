@@ -14,5 +14,8 @@ sections:
                   Self-validation of the add-package command ensures it correctly adds
                   packages and relationships to SPDX documents after installation or
                   deployment.
+                children:
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_AddPackage

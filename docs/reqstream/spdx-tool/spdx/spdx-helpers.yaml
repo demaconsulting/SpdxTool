@@ -14,6 +14,8 @@ sections:
                   Commands that process SPDX documents must have a reliable way to load them
                   from the file system. Centralizing the file-existence check in SpdxHelpers
                   ensures a consistent error message and exception type across all commands.
+                children:
+                  - SpdxTool-OTS-SpdxModel-Serialization
                 tests:
                   - SpdxHelpers_LoadJsonDocument_MissingFile_ThrowsCommandUsageException
                   - SpdxHelpers_LoadJsonDocument_ValidFile_ReturnsDocument
@@ -24,5 +26,7 @@ sections:
                   Commands that modify SPDX documents must save the result back to disk.
                   Stamping the creator entry ensures traceability of which tool version
                   last modified the document.
+                children:
+                  - SpdxTool-OTS-SpdxModel-Serialization
                 tests:
                   - SpdxHelpers_SaveJsonDocument_ValidDocument_StampsCreator

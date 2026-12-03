@@ -13,5 +13,7 @@ sections:
                 justification: |
                   Self-validation of the to-markdown command ensures it correctly generates
                   Markdown summaries of SPDX documents after installation or deployment.
+                children:
+                  - SpdxTool-OTS-TestResults-Model
                 tests:
                   - SpdxTool_ToMarkdown

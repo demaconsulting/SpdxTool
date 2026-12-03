@@ -35,13 +35,15 @@ their test methods provide verification evidence.
   `docs/reqstream/spdx-tool/program.yaml`,
   `docs/reqstream/spdx-tool/help-command.yaml`, and
   `docs/reqstream/spdx-tool/platform-requirements.yaml`.
-- OTS requirements are maintained in `docs/reqstream/ots/`.
+- OTS requirements are maintained in `docs/reqstream/ots/` (runtime OTS) and
+  `docs/reqstream/ots/tools/` (OTS tools).
 - System and unit design descriptions are maintained in `docs/design/spdx-tool.md`,
   `docs/design/spdx-tool-targets.md`, `docs/design/spdx-tool/`, and
   `docs/design/spdx-tool-targets/`. OTS integration and usage design is in `docs/design/ots.md`
-  and `docs/design/ots/`.
+  and `docs/design/ots/` (OTS tools in `docs/design/ots/tools/`).
 - This verification collection is maintained in `docs/verification/`. OTS verification evidence
-  is in `docs/verification/ots.md` and `docs/verification/ots/`.
+  is in `docs/verification/ots.md` and `docs/verification/ots/` (OTS tools in
+  `docs/verification/ots/tools/`).
 - Implementation source is maintained in `src/DemaConsulting.SpdxTool/` and
   `src/DemaConsulting.SpdxTool.Targets/`.
 - Verification evidence is produced by `test/DemaConsulting.SpdxTool.Tests/` and

@@ -17,6 +17,8 @@ sections:
                 children:
                   - SpdxTool-Commands-AddRelationship-Validate
                   - SpdxTool-Commands-AddRelationship-Validate-CLI
+                  - SpdxTool-OTS-SpdxModel-ObjectModel
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - AddRelationship_Run_OnCommandLine_AddsRelationship
                   - AddRelationship_Run_InWorkflow_AddsRelationship

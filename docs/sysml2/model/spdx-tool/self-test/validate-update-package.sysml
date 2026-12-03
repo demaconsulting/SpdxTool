@@ -12,4 +12,8 @@ package SpdxTool_ValidateUpdatePackage {
             requirementFiles = ("docs/reqstream/spdx-tool/self-test/validate-update-package.yaml");
         }
     }
+
+    // Inspects the resulting SPDX document through SpdxModel and records its outcome in TestResults
+    dependency ValidateUpdatePackage to OtsDependencies::SpdxModel;
+    dependency ValidateUpdatePackage to OtsDependencies::TestResults;
 }

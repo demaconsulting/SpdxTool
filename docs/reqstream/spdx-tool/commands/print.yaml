@@ -20,6 +20,7 @@ sections:
                   - SpdxTool-Commands-Print-UndefinedVariable
                   - SpdxTool-Commands-Print-EmptyVariableName
                   - SpdxTool-Commands-Print-UnmatchedMacroDelimiter
+                  - SpdxTool-OTS-YamlDotNet
                 tests:
                   - Print_Run_InWorkflow_PrintsText
 
