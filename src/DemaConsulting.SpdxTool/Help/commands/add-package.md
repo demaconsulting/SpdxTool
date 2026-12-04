@@ -7,47 +7,52 @@ see-also:
   - commands/update-package
   - workflow-files
 ---
-`add-package` adds a package to an SPDX document. It runs only as a
-workflow step:
+add-package adds a package to an SPDX document, and can relate it to
+elements of the document. It runs only as a workflow step (example: the
+sample workflow in [[workflow-files]] adds a build tool this way):
 
 ```yaml
 - command: add-package
   inputs:
-    spdx: <spdx.json>             # SPDX file name
+    spdx: SPDX_FILE               # SPDX file name
     package:                      # New package information
-      id: <id>                    # New package ID
-      name: <name>                # New package name
-      download: <download-url>    # New package download URL
-      version: <version>          # Optional package version
-      filename: <filename>        # Optional package filename
-      supplier: <supplier>        # Optional package supplier
-      originator: <originator>    # Optional package originator
-      homepage: <homepage>        # Optional package homepage
-      copyright: <copyright>      # Optional package copyright
-      summary: <summary>          # Optional package summary
-      description: <description>  # Optional package description
-      license: <license>          # Optional package license
-      purl: <package-url>         # Optional package purl
-      cpe23: <cpe-identifier>     # Optional package cpe23
+      id: ID                      # New package ID
+      name: NAME                  # New package name
+      download: URL               # New package download URL
+      version: VERSION            # Optional package version
+      filename: FILENAME          # Optional package filename
+      supplier: SUPPLIER          # Optional package supplier
+      originator: ORIGINATOR      # Optional package originator
+      homepage: HOMEPAGE          # Optional package homepage
+      copyright: COPYRIGHT        # Optional package copyright
+      summary: SUMMARY            # Optional package summary
+      description: DESCRIPTION    # Optional package description
+      license: LICENSE            # Optional package license
+      purl: PURL                  # Optional package purl
+      cpe23: CPE                  # Optional package cpe23
     relationships:                # Optional relationships
-      - type: <relationship>      # Relationship type
-        element: <element>        # Related element
-        comment: <comment>        # Optional comment
+      - type: TYPE                # Relationship type
+        element: ELEMENT          # Related element
+        comment: COMMENT          # Optional comment
 ```
 
-**Package.** `id`, `name`, and `download` are required. `license` sets
-both the concluded and the declared license; it and `copyright` default
-to `NOASSERTION`. `purl` and `cpe23` add external references.
-
-**Same package.** When the document already has a package with the same
-name and version, that package is enhanced with the new values and its
-ID is renamed to `id`, together with every reference to it.
-
-**Relationships.** Each `type` describes the new package's relationship
-to `element`, an ID in the document. The types are those of the SPDX
-specification, such as `DESCRIBES`, `CONTAINS`, `DEPENDENCY_OF`, or
-`BUILD_TOOL_OF`.
-
-The sample workflow in [[workflow-files]] adds a build tool this way.
 On the command line the command exits 1 with
 `'add-package' command is only valid in a workflow`.
+
+## Package
+
+`id`, `name`, and `download` are required. `license` sets both the concluded
+and the declared license; it and `copyright` default to `NOASSERTION`.
+`purl` and `cpe23` add external references.
+
+## Same package
+
+When the document already has a package with the same name and version,
+that package is enhanced with the new values and its ID is renamed to `id`,
+together with every reference to it.
+
+## Relationships
+
+Each `type` describes the new package's relationship to `element`, an ID in
+the document. The types are those of the SPDX specification, such as
+`DESCRIBES`, `CONTAINS`, `DEPENDENCY_OF`, or `BUILD_TOOL_OF`.

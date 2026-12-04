@@ -20,20 +20,29 @@ examples:
     content: '{{tool}} find-package sbom.spdx.json "name=Example Lib*"'
     expect: 'SPDXRef-Library'
 ---
-`find-package` finds the package that matches every given criterion and
-prints its ID. On the command line give at least one criterion:
+find-package finds the one package that matches every given criterion and
+prints its ID. Both commands print `SPDXRef-Library`:
 
-```text
-{{tool}} find-package <spdx.json> <criteria>...
+```shell
+{{tool}} find-package sbom.spdx.json "name=Example Library"
+{{tool}} find-package sbom.spdx.json "name=Example Lib*"
 ```
 
-The criteria are `key=value` words with these keys:
+## Usage
 
-- `id=<id>`: the package ID
-- `name=<name>`: the package name
-- `version=<version>`: the package version
-- `filename=<filename>`: the package file name
-- `download=<url>`: the package download location
+On the command line, give at least one criterion:
+
+```text
+{{tool}} find-package SPDX_FILE CRITERION...
+```
+
+A criterion is a KEY=VALUE word with one of these keys:
+
+- id: The package ID.
+- name: The package name.
+- version: The package version.
+- filename: The package file name.
+- download: The package download location.
 
 As a workflow step, the criteria are inputs and the ID is saved in the
 variable named by `output`:
@@ -41,17 +50,18 @@ variable named by `output`:
 ```yaml
 - command: find-package
   inputs:
-    output: <variable>            # Output variable for package ID
-    spdx: <spdx.json>             # SPDX file name
-    id: <id>                      # Optional package ID
-    name: <name>                  # Optional package name
-    version: <version>            # Optional package version
-    filename: <filename>          # Optional package filename
-    download: <url>               # Optional package download URL
+    output: VARIABLE              # Output variable for package ID
+    spdx: SPDX_FILE               # SPDX file name
+    id: ID                        # Optional package ID
+    name: NAME                    # Optional package name
+    version: VERSION              # Optional package version
+    filename: FILENAME            # Optional package filename
+    download: URL                 # Optional package download URL
 ```
 
-**Matching.** A value may use the wildcards `*` (any text) and `?` (one
-character), and is compared without regard to case, as the command that
-[[#wildcard]] prints shows. Exactly one package must match: no match, or
-more than one, is an error that lists the criteria and exits 1. Quote a
-criterion that contains a space, as in [[#by-name]].
+## Matching
+
+A value may use the wildcards `*` (any text) and `?` (one character), and is
+compared without regard to case. Exactly one package must match: no match,
+or more than one, is an error that lists the criteria and exits 1. Quote a
+criterion that contains a space.

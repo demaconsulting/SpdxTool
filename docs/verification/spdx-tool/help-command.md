@@ -17,8 +17,8 @@ are required; the cards are read from the tool assembly.
 
 All `HelpCommandTests` test methods pass, confirming that the help verb prints the topic index,
 every registered command has a card that `help <command>` and `help commands <command>` print,
-the shipped catalog passes validation with warnings treated as errors, and every card prints in
-lines of at most 120 characters.
+the shipped catalog passes validation with warnings treated as errors, every card prints in lines of
+at most 120 characters, and the prose of every card printed at width 80 fits 80 characters.
 
 ### Test Scenarios
 
@@ -45,3 +45,8 @@ tool. This scenario is tested by `HelpCommand_CreateOptions_ShippedCatalog_Passe
 fixed, long prerelease version in place of the build's version, exits with code 0 and has no line
 longer than 120 characters. This scenario is tested by
 `HelpCommand_TryRun_EveryCard_FitsMaximumLineWidth`.
+
+**TerminalWidth**: every card of the shipped catalog, printed in text format with `--width 80` and the
+same fixed version, exits with code 0 and has no line outside a fenced code block longer than 80
+characters. This scenario is tested by
+`HelpCommand_TryRun_EveryCardAtTerminalWidth_ProseFitsTerminalWidth`.
