@@ -13,15 +13,23 @@ examples:
     content: '{{tool}} print "SBOM checked"'
     expect: 'SBOM checked'
 ---
-`print` prints text, one line for each argument. On the command line:
+print prints text, one line for each argument:
 
-```text
-{{tool}} print <text>...
+```shell
+{{tool}} print "SBOM checked"
 ```
 
-The command that [[#print]] prints shows one line. As a workflow step
-it prints each item of the `text` list, and expands workflow variables
-in them, which makes it useful to report what a workflow did:
+## Usage
+
+On the command line:
+
+```text
+{{tool}} print TEXT...
+```
+
+As a workflow step it prints each item of the `text` list, and expands
+workflow variables in them, which makes it useful to report what a workflow
+did:
 
 ```yaml
 - command: print
@@ -31,5 +39,5 @@ in them, which makes it useful to report what a workflow did:
       - The value of variable is ${{ variable }}
 ```
 
-Like all output, the text is hidden by `--silent` and copied to the
-`--log` file; see [[command-line]].
+Like all output, the text is hidden by --silent and copied to the --log file
+(more in [[command-line]]).

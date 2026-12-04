@@ -103,35 +103,50 @@ examples:
     exit: 1
     expect: 'parameter color not defined'
 ---
-A workflow file is YAML that runs commands of the tool one after the
-other, so a build can decorate and check an SBOM in one call. Print the
-complete sample with [[#sample]] and run it with the command that
-[[#run]] prints.
+A workflow file is YAML that runs commands of the tool one after the other,
+so a build can decorate and check an SBOM in one call. Run it, override a
+declared parameter, or also print its variables when it ends:
 
-**Structure.**
+```shell
+{{tool}} run-workflow workflow.yaml
+{{tool}} run-workflow workflow.yaml version=2.0.0
+{{tool}} run-workflow workflow.yaml --verbose
+```
 
-- `parameters`: optional; a map of variable names to default values.
-- `steps`: required; the list of steps, run in order.
-- `command`: in each step, the name of a command; see [[commands]].
-- `displayName`: optional; text printed before the step runs.
-- `inputs`: the inputs of the command, shown on its card under
-  `{{tool}} help <command>`.
+The sample finds the application package, sets its version and supplier,
+adds the .NET SDK as a build tool, checks the SBOM, writes sbom.md, and
+prints `Decorated SPDXRef-Application 1.0.0` (full file: [[#sample]]).
 
-**Variables.** `${{ name }}` in a value is replaced by the variable
-`name`, and `${{ environment.NAME }}` by the environment variable
-`NAME`. Parameters are the first variables; steps such as
-`find-package`, `get-version`, `query`, and `set-variable` add more
-through their `output` input. A variable that is not defined stops the
-workflow with an error.
+## Structure
 
-**Parameters.** `name=value` after the file name on the command line
-overrides a declared parameter, as in [[#parameter]]; an undeclared
-name is an error, as in [[#undeclared]]. `--verbose` prints every
-variable under `Outputs:` at the end, as in [[#outputs]].
+- parameters: Optional. A map of variable names to default values.
+- steps: Required. The list of steps, run in order.
+- command: In each step, the name of a command (more in [[commands]]).
+- displayName: Optional. Text printed before the step runs.
+- inputs: The inputs of the command, shown on its card.
 
-**Errors.** The first step that fails stops the workflow, and the tool
-exits 1. Steps that ran before it keep their changes to files.
+## Variables
 
-**Nesting.** A `run-workflow` step runs another workflow from a file, a
-URL, or a NuGet package, passes it `parameters`, and reads its variables
-back through `outputs`; see [[commands/run-workflow]].
+`${{ name }}` in a value is replaced by the variable `name`, and
+`${{ environment.NAME }}` by the environment variable `NAME`. Parameters are
+the first variables; steps such as find-package, get-version, query, and
+set-variable add more through their `output` input. A variable that is not
+defined stops the workflow with an error.
+
+## Parameters
+
+NAME=VALUE after the file name on the command line overrides a declared
+parameter. An undeclared name is an error that exits 1 with
+`parameter NAME not defined` (example: [[#undeclared]]). --verbose prints
+every variable under `Outputs:` at the end.
+
+## Errors
+
+The first step that fails stops the workflow, and the tool exits 1. Steps
+that ran before it keep their changes to files.
+
+## Nesting
+
+A run-workflow step runs another workflow from a file, a URL, or a NuGet
+package, passes it `parameters`, and reads its variables back through
+`outputs` (more in [[commands/run-workflow]]).

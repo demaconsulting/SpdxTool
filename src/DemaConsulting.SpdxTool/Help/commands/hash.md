@@ -18,12 +18,22 @@ examples:
     content: '{{tool}} hash verify sha256 sbom.spdx.json'
     expect: "Sha256 Digest OK for 'sbom.spdx.json'"
 ---
-`hash` generates or verifies the hash of any file. On the command line
-it takes exactly three arguments:
+hash generates or verifies the SHA-256 hash of any file. The first command
+writes the hash to sbom.spdx.json.sha256; the second checks the file against
+it:
+
+```shell
+{{tool}} hash generate sha256 sbom.spdx.json
+{{tool}} hash verify sha256 sbom.spdx.json
+```
+
+## Usage
+
+On the command line it takes exactly three arguments:
 
 ```text
-{{tool}} hash generate sha256 <file>
-{{tool}} hash verify sha256 <file>
+{{tool}} hash generate sha256 FILE
+{{tool}} hash verify sha256 FILE
 ```
 
 As a workflow step:
@@ -33,15 +43,16 @@ As a workflow step:
   inputs:
     operation: generate           # generate or verify
     algorithm: sha256
-    file: <file>
+    file: FILE
 ```
 
-`sha256` is the only algorithm. `generate` writes the hash as lowercase
-hexadecimal text to `<file>.sha256`, as the command that [[#generate]]
-prints shows. `verify` reads that file, in either case, hashes the file
-again, and prints `Sha256 Digest OK for '<file>'`, as in the command
-that [[#verify]] prints.
+`sha256` is the only algorithm. generate writes the hash as lowercase
+hexadecimal text to FILE.sha256. verify reads that file, whose hexadecimal
+text may be in either case, hashes the file again, and prints
+`Sha256 Digest OK for 'FILE'`.
 
-**Errors.** A missing file or sidecar file, or a hash that does not
-match (`Sha256 hash mismatch for '<file>'`), exits 1. Another algorithm
-or operation is a usage error.
+## Errors
+
+A missing file or sidecar file, or a hash that does not match
+(`Sha256 hash mismatch for 'FILE'`), exits 1. Another algorithm or operation
+is a usage error.

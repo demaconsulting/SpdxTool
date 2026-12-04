@@ -47,6 +47,7 @@ sections:
               - SpdxTool-HelpCommand-CommandCards
               - SpdxTool-HelpCommand-ValidCards
               - SpdxTool-HelpCommand-LineWidth
+              - SpdxTool-HelpCommand-TerminalWidth
             tests:
               - SpdxTool_HelpTopics_HelpVerb_ListsTopics
 

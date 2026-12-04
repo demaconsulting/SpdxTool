@@ -58,39 +58,79 @@ examples:
     language: shell
     description: Print the help card of a command, here validate.
     content: '{{tool}} help validate'
-    expect: 'validate <spdx.json> [ntia]'
+    expect: 'validate SPDX_FILE [ntia]'
 ---
-{{tool}} {{version}} is a .NET tool.
-It checks and edits SPDX documents, the software bills of materials (SBOMs)
-that build tools write. The examples read `sbom.spdx.json`, a small SBOM
-of an example application; see [[spdx-documents]].
+{{tool}} checks and edits SPDX documents, the software bills of materials
+(SBOMs) that build tools write, and runs workflow files that chain its
+commands. These steps install it as a local tool of a repository, so every
+command below starts with `dotnet {{tool}}`. Elsewhere this help, including
+the links to other topics, shows the global form, `{{tool}} ...`; with a
+local tool, put `dotnet` in front.
 
-1. **Install it.** The tool needs the .NET 10 SDK or later. For a
-   repository or CI, install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. In GitHub Actions, copy the steps that
-   [[#ci-steps]] prints. They set up .NET 10 with
-   `actions/setup-dotnet`, run `dotnet tool restore`, and then run
-   `dotnet {{tool}} run-workflow` on a workflow file such as the sample
-   in [[workflow-files]]. For one machine, install it globally and run it
-   as `{{tool}}`:
+1. Install it in the root of the repository. It needs the .NET 10 SDK or
+   later:
 
-   ```bash
-   dotnet tool install -g DemaConsulting.SpdxTool
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.SpdxTool
    ```
 
-2. **Check it.** The command that [[#version]] prints shows the version.
-   `{{tool}} --validate` runs the built-in self-tests; see [[self-validation]].
-3. **Check an SBOM.** The command that [[#validate]] prints checks the
-   document and exits 1 when it finds issues.
-4. **Summarize it.** The command that [[#summary]] prints writes a Markdown
-   summary. Every command is listed in [[commands]].
-5. **Automate it.** A workflow file runs several commands in order; see
-   [[workflow-files]]. To decorate the SBOM of a NuGet package during
-   `dotnet pack`, see [[msbuild]].
+   Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already
+   exists, and commit that file.
 
-Print any help topic with `{{tool}} help <topic>`, and the card of a
-command with `{{tool}} help <command>`, as in the command that
-[[#topic]] prints.
-Add `--search <words>` to find a topic, and `--json` to get any help answer as JSON.
+2. Check that it works. This prints the version; `dotnet {{tool}} --validate`
+   also runs the built-in self-tests (more in [[self-validation]]):
+
+   ```shell
+   dotnet {{tool}} --version
+   ```
+
+3. Check an SBOM. Each issue prints one line, and the command exits 1 when
+   it finds any and 0 when it finds none. The examples read sbom.spdx.json,
+   a small SBOM of an example application (more in [[spdx-documents]]):
+
+   ```shell
+   dotnet {{tool}} validate sbom.spdx.json
+   ```
+
+4. Write a Markdown summary of it to sbom.md (more in
+   [[commands/to-markdown]]):
+
+   ```shell
+   dotnet {{tool}} to-markdown sbom.spdx.json sbom.md
+   ```
+
+5. Automate it. A workflow file runs several commands in order (more in
+   [[workflow-files]]); the SpdxTool targets run one on the SBOM of a NuGet
+   package during `dotnet pack` (more in [[msbuild]]):
+
+   ```shell
+   dotnet {{tool}} run-workflow workflow.yaml
+   ```
+
+## In CI
+
+Restore the local tools, then run the tool with the `dotnet` prefix. In
+GitHub Actions, set up .NET 10 first with actions/setup-dotnet when the
+runner has an older one (full steps: [[#ci-steps]]):
+
+```shell
+dotnet tool restore
+dotnet {{tool}} run-workflow workflow.yaml
+```
+
+## Global install
+
+For one machine, install the tool globally and run it as `{{tool}}`, without
+the `dotnet` prefix:
+
+```shell
+dotnet tool install -g DemaConsulting.SpdxTool
+```
+
+## More help
+
+`dotnet {{tool}} help TOPIC` prints a topic, and `dotnet {{tool}} help COMMAND`
+the card of a command, such as `dotnet {{tool}} help validate`. Add
+--search WORDS to find a topic, and --json to get any help answer as JSON.
+This help describes {{tool}} {{version}}.

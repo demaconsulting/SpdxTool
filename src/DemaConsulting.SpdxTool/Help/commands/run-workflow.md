@@ -6,40 +6,52 @@ tags:
 see-also:
   - workflow-files
 ---
-`run-workflow` runs the steps of a workflow file; [[workflow-files]]
-describes the format and has a sample with runnable commands. On the
-command line give a file or an `http://` or `https://` URL:
+run-workflow runs the steps of a workflow file (more, with a sample, in
+[[workflow-files]]). On the command line give a file or an `http://` or
+`https://` URL:
 
-```text
-{{tool}} run-workflow <workflow.yaml> [name=value]... [--verbose]
+```shell
+{{tool}} run-workflow workflow.yaml
+{{tool}} run-workflow workflow.yaml version=2.0.0 --verbose
 ```
 
-Each `name=value` sets a parameter that the workflow declares; an
-undeclared one exits 1 with `parameter <name> not defined`. `--verbose`
-prints the workflow's variables after the last step, under `Outputs:`.
+## Usage
+
+On the command line:
+
+```text
+{{tool}} run-workflow WORKFLOW [NAME=VALUE]... [--verbose]
+```
+
+Each NAME=VALUE sets a parameter that the workflow declares; an undeclared
+one exits 1 with `parameter NAME not defined`. --verbose prints the
+workflow's variables after the last step, under `Outputs:`.
 
 As a workflow step it runs another workflow:
 
 ```yaml
 - command: run-workflow
   inputs:
-    file: <workflow.yaml>         # Optional workflow file
-    url: <url>                    # Optional workflow url
-    nuget: <package:version>      # Optional NuGet package
-    integrity: <sha256>           # Optional workflow integrity check
+    file: WORKFLOW_FILE           # Optional workflow file
+    url: URL                      # Optional workflow url
+    nuget: PACKAGE:VERSION        # Optional NuGet package
+    integrity: SHA256             # Optional workflow integrity check
     parameters:
-      name: <value>               # Optional workflow parameter
+      NAME: VALUE                 # Optional workflow parameter
     outputs:
-      name: <variable>            # Optional output to save to variable
+      NAME: VARIABLE              # Optional output to save to variable
 ```
 
-**Source.** Give exactly one of `file` and `url`. With `nuget`, as in
-`DemaConsulting.Example:1.0.0`, the package is fetched into the NuGet
-cache and `file` is the path of the workflow inside it.
-`integrity` is the SHA-256 of the workflow file as hexadecimal text; a
-different file exits 1 with `Integrity check of <source> failed`.
+## Source
 
-**Parameters and outputs.** `parameters` sets declared parameters of the
-inner workflow and expands variables of the outer one. Each entry of
-`outputs` copies an inner variable (the key) into an outer variable
-(the value).
+Give exactly one of `file` and `url`. With `nuget`, as in
+`DemaConsulting.Example:1.0.0`, the package is fetched into the NuGet cache
+and `file` is the path of the workflow inside it. `integrity` is the SHA-256
+of the workflow file as hexadecimal text; a different file exits 1 with
+`Integrity check of SOURCE failed`.
+
+## Parameters and outputs
+
+`parameters` sets declared parameters of the inner workflow and expands
+variables of the outer one. Each entry of `outputs` copies an inner variable
+(the key) into an outer variable (the value).

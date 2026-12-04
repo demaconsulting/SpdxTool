@@ -83,33 +83,55 @@ examples:
     content: '{{tool}} run-workflow spdx-workflow.yaml spdx=sbom.spdx.json'
     expect: 'Added the .NET SDK to SPDXRef-Application'
 ---
-The package `DemaConsulting.SpdxTool.Targets` runs a workflow of this
-tool on the SBOM that `Microsoft.Sbom.Targets` adds to a NuGet package,
-so every `dotnet pack` produces a decorated, checked SBOM.
+The package DemaConsulting.SpdxTool.Targets runs a workflow of this tool on
+the SBOM that Microsoft.Sbom.Targets adds to a NuGet package, so every
+`dotnet pack` produces a decorated, checked SBOM. By default the targets run
+the tool as `dotnet {{tool}}`, the local tool of the repository, so the
+commands below use that form too.
 
-1. **Install the tool** as a local tool of the repository; see
-   [[getting-started]]. The targets run it as `dotnet {{tool}}`.
-2. **Reference the packages** with the commands that [[#add-packages]]
-   prints, in the project to pack.
-3. **Turn it on** with the properties that [[#properties]] prints. The
-   targets run only when `IsPackable`, `GenerateSBOM`, and
-   `DecorateSBOM` are all `true`.
-4. **Write the workflow** as `spdx-workflow.yaml` beside the project
-   file. [[#workflow]] prints one that records the .NET SDK as a build
-   tool; set its `name` to the name of the package in the SBOM, usually
-   the package ID. A missing workflow file fails the build.
-5. **Try it** on a local SBOM with the command that [[#try]] prints,
-   then run `dotnet pack`.
+1. Install the tool as a local tool of the repository (more in
+   [[getting-started]]).
 
-**How it runs.** After the SBOM is generated, the targets unzip the
-`.nupkg`, run `<SpdxToolCommand> run-workflow "<SpdxWorkflowFile>"` in
-the unzipped folder, and zip it again. Paths in the workflow are
-relative to the package root, so the SBOM is
-`_manifest/spdx_2.2/manifest.spdx.json`. A project with several target
-frameworks is decorated once.
+2. Reference the packages from the project to pack:
 
-| Property | Default |
-| --- | --- |
-| `DecorateSBOM` | `false` |
-| `SpdxWorkflowFile` | `$(MSBuildProjectDirectory)/spdx-workflow.yaml` |
-| `SpdxToolCommand` | `dotnet spdx-tool` |
+   ```shell
+   dotnet add package Microsoft.Sbom.Targets
+   dotnet add package DemaConsulting.SpdxTool.Targets
+   ```
+
+3. Turn it on in the project file. The targets run only when `IsPackable`,
+   `GenerateSBOM`, and `DecorateSBOM` are all `true`:
+
+   ```xml
+   <PropertyGroup>
+     <GenerateSBOM>true</GenerateSBOM>
+     <DecorateSBOM>true</DecorateSBOM>
+   </PropertyGroup>
+   ```
+
+4. Write the workflow as spdx-workflow.yaml beside the project file (full
+   file: [[#workflow]]). The sample records the .NET SDK as a build tool;
+   set its `name` to the name of the package in the SBOM, usually the package
+   ID. A missing workflow file fails the build.
+
+5. Try it on a local SBOM, then pack:
+
+   ```shell
+   dotnet {{tool}} run-workflow spdx-workflow.yaml spdx=sbom.spdx.json
+   dotnet pack
+   ```
+
+## How it runs
+
+After the SBOM is generated, the targets unzip the .nupkg, run
+`$(SpdxToolCommand) run-workflow "$(SpdxWorkflowFile)"` in the unzipped folder,
+and zip it again. Paths in the workflow are relative to the package root, so
+the SBOM is `_manifest/spdx_2.2/manifest.spdx.json`. A project with several
+target frameworks is decorated once.
+
+## Properties
+
+- DecorateSBOM: Turns the decoration on; default `false`.
+- SpdxWorkflowFile: The workflow to run; default
+  `$(MSBuildProjectDirectory)/spdx-workflow.yaml`.
+- SpdxToolCommand: The command that runs the tool; default `dotnet {{tool}}`.
