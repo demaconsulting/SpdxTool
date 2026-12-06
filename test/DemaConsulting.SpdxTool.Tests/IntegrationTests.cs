@@ -266,7 +266,7 @@ public class IntegrationTests
         Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Matches($"(?m)^{topic}\\s{{2,}}\\S", output);
+            Assert.Matches($"(?m)^[ \\t]*{topic}[ \\t]{{2,}}\\S", output);
         }
 
         Assert.DoesNotContain($"DemaConsulting.SpdxTool {Program.Version}", output);

@@ -33,5 +33,5 @@ The HelpCommand unit is the only unit that uses it in the shipped tool; creating
 and `HelpCli` performs no I/O and needs no disposal. `Program.Main` calls
 `HelpCommand.Default.TryRun` before `Context.Create`, and the package builds the catalog only when
 the first argument is `help`. The test project receives the test helpers through its project
-reference to the tool. The package is a pre-release, so its exact version is pinned in the project
-file; upgrading it requires re-running the help tests and a review of this design.
+reference to the tool. Upgrading the package requires re-running the help tests, which pin the topic
+index format, and a review of this design.

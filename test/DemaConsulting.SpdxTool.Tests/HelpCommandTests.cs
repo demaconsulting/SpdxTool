@@ -69,7 +69,7 @@ public class HelpCommandTests
         Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", text);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Matches($"(?m)^{topic}\\s{{2,}}\\S", text);
+            Assert.Matches($"(?m)^[ \\t]*{topic}[ \\t]{{2,}}\\S", text);
         }
     }
 
