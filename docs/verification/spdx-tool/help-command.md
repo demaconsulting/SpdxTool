@@ -15,15 +15,16 @@ are required; the cards are read from the tool assembly.
 
 ### Acceptance Criteria
 
-All `HelpCommandTests` test methods pass, confirming that the help verb prints the topic index,
-every registered command has a card that `help <command>` and `help commands <command>` print,
-the shipped catalog passes validation with warnings treated as errors, every card prints in lines of
-at most 120 characters, and the prose of every card printed at width 80 fits 80 characters.
+All `HelpCommandTests` test methods pass, confirming that the help verb prints the topic index with a row for every root
+topic, every registered command has a card that `help <command>` and `help commands <command>` print, the shipped
+catalog passes validation with warnings treated as errors, every card prints in lines of at most 120 characters, and the
+prose of every card printed at width 80 fits 80 characters.
 
 ### Test Scenarios
 
-**HelpVerb**: `TryRun` called with `["help"]` answers with exit code 0, and the output lists the
-command of every root topic. This scenario is tested by
+**HelpVerb**: `TryRun` called with `["help"]` answers with exit code 0, and the output has the
+`Help topics (spdx-tool help <topic>):` header followed by one `id  description` row for every root
+topic. This scenario is tested by
 `HelpCommand_TryRun_HelpVerb_PrintsTopicIndexAndReturnsZero`.
 
 **CommandCards**: `TryRun` called with `["help", <command>]` and with

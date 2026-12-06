@@ -101,7 +101,8 @@ the `--result` flag. This scenario is tested by
 `SpdxTool_Log_SilentFlag_WritesToLogButNotConsole`.
 
 **HelpTopics**: the tool lists its help topics when invoked with `help` as the sole argument, with
-exit code 0 and without the banner. This scenario is tested by
+exit code 0 and without the banner, and the listing has the `Help topics (spdx-tool help <topic>):`
+header and an `id  description` row for every root topic. This scenario is tested by
 `SpdxTool_HelpTopics_HelpVerb_ListsTopics`.
 
 **HelpUnknownTopic**: the tool exits with code 2 and names the topic when invoked with

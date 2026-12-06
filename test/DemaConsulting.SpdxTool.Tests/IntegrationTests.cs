@@ -261,11 +261,12 @@ public class IntegrationTests
             "DemaConsulting.SpdxTool.dll",
             "help");
 
-        // Assert: every topic is listed with its command, without the banner
+        // Assert: every topic is listed with its description under the topic index header, without the banner
         Assert.Equal(0, exitCode);
+        Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output);
+            Assert.Matches($"(?m)^{topic}\\s{{2,}}\\S", output);
         }
 
         Assert.DoesNotContain($"DemaConsulting.SpdxTool {Program.Version}", output);

@@ -31,9 +31,10 @@ version flag. This scenario is tested by
 ends with the pointer to the help command. This scenario is tested by
 `SpdxTool_Program_Run_HelpContext_WritesUsage`.
 
-**HelpCommand**: `Main` invoked with `help`, which is not an option, returns exit code 0 and
-prints the help topic index without the banner, confirming the help command is answered before
-the options are parsed. This scenario is tested by `Program_Main_HelpVerb_PrintsHelpIndex`.
+**HelpCommand**: `Main` invoked with `help`, which is not an option, returns exit code 0 and prints the help topic index
+(the `Help topics (spdx-tool help <topic>):` header and an `id  description` row per root topic) without the banner,
+confirming the help command is answered before the options are parsed. This scenario is tested by
+`Program_Main_HelpVerb_PrintsHelpIndex`.
 
 **MissingCommandError**: the program entry point reports a usage error and exits with code 1
 when invoked without a command or recognized option. This scenario is tested by
