@@ -67,7 +67,8 @@ command.
 
 - *Type*: CLI.
 - *Role*: Provider (the tool answers the `help` command from the shell).
-- *Contract*: `spdx-tool help` prints the topic index, `spdx-tool help <topic>` prints a topic
+- *Contract*: `spdx-tool help` prints the topic index (a `Help topics (spdx-tool help <topic>):` header with an
+  `id  description` row per root topic), `spdx-tool help <topic>` prints a topic
   card with its examples, and `spdx-tool help <command>` (or `spdx-tool help commands <command>`)
   prints the card of a command; HelpCards adds `--example`, `--search`, and `--json`. Returns
   exit code 0 for success, 2 for a wrong help argument or an unknown topic, and 70 for a defective
