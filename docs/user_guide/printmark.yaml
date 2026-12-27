@@ -1,5 +1,6 @@
 ---
 # SpdxTool User Guide, built by PrintMark
+# cspell:ignore cicd
 printmark: 1
 language: en-US
 theme: [../theme/dema.theme.yaml]
