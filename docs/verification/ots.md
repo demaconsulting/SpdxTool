@@ -23,9 +23,9 @@ the unit requirements that rely on it.
   SarifMark, SonarMark, SysML2Tools, TextLint, VersionMark, and YamlLint run their built-in test
   suites (`--validate --results`) in the CI job that uses them, and their TRX results are linked to
   the OTS requirements.
-- **Document output validation**: FileAssert asserts that each HTML document produced by Pandoc
-  and each PDF produced by WeasyPrint exists, is structurally valid, and contains the expected
-  metadata and text, and that SysML2Tools rendered every design view to SVG.
+- **Document output validation**: FileAssert asserts that each PDF produced by PrintMark exists,
+  is structurally valid, and contains the expected metadata and text, and that SysML2Tools rendered
+  every design view to SVG.
 - **Analysis submission**: SonarScanner has no self-validation; FileAssert checks after its `end`
   step that it recorded the analysis task it submitted to SonarCloud.
 - **SBOM generation**: Microsoft.Sbom.Targets has no self-validation; the Targets tests pack

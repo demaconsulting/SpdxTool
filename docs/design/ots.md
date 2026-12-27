@@ -29,11 +29,11 @@ the `Toolchain` in `docs/sysml2/model/tools.sysml`, and their design documents a
 
 - **xUnit**: unit test execution and result reporting
 - **DemaConsulting.BuildMark**: generates build-notes documentation from GitHub Actions metadata
-- **DemaConsulting.CanvasNet.Tool**: renders document diagrams through its Pandoc filter and draws
-  the hero image
+- **DemaConsulting.CanvasNet.Tool**: draws the README hero image and checks that the committed image is
+  current
 - **DemaConsulting.FileAssert**: asserts the content of the generated documents and diagrams
 - **DemaConsulting.LintMark**: lints and auto-fixes Markdown files
-- **DemaConsulting.PandocTool**: converts the Markdown documents to HTML
+- **DemaConsulting.PrintMark.Tool**: compiles the Markdown documents to PDF
 - **DemaConsulting.ReqStream**: enforces requirements traceability against test evidence
 - **DemaConsulting.ReviewMark**: generates the review plan and report from `.reviewmark.yaml`
 - **DemaConsulting.SarifMark**: converts CodeQL SARIF results to a markdown report
@@ -45,7 +45,6 @@ the `Toolchain` in `docs/sysml2/model/tools.sysml`, and their design documents a
   views
 - **DemaConsulting.TextLint.Tool**: spell-checks documentation, configuration, and source files
 - **DemaConsulting.VersionMark**: captures and publishes tool-version information
-- **DemaConsulting.WeasyPrintTool**: converts the HTML documents to PDF
 - **DemaConsulting.YamlLint.Tool**: lints and auto-fixes YAML files
 
 ## Integration Strategy

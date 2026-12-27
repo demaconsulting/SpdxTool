@@ -13,7 +13,7 @@ pipeline evidence:
   against the actual SpdxTool model and fails the build on any syntax or reference error. The
   `build-docs` job runs `dotnet sysml2tools render` to produce one SVG file per declared view under
   `docs/design/generated/`, and FileAssert asserts that every rendered view exists and is a
-  non-trivial SVG document before Pandoc embeds the diagrams into the Design document.
+  non-trivial SVG document before PrintMark draws the diagrams into the Design document.
 
 ### Test Scenarios
 

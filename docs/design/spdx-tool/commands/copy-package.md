@@ -63,7 +63,7 @@ true, (2) `fromPackage.FilesAnalyzed != false`, and (3) `fromPackage.HasFiles.Le
 - *Post-conditions*: toDoc contains the package; any required SpdxFile entries are added. In the
   enhance path, only file IDs absent from the destination package's existing `HasFiles` are appended.
 
-**CopyChildren(SpdxDocument, SpdxDocument, string, HashSet<string>, bool)**: Recursively copies child
+**`CopyChildren(SpdxDocument, SpdxDocument, string, HashSet<string>, bool)`**: Recursively copies child
 packages (identified via RelationshipDirection on fromDoc relationships) and their relationships to
 toDoc, guarding against infinite recursion with a visited set.
 

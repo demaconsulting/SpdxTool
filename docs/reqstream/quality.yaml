@@ -118,21 +118,17 @@ sections:
 
       - id: SpdxTool-Quality-DocumentationGeneration
         title: >-
-          The repository shall rely on Pandoc, WeasyPrint, CanvasNet, and FileAssert to generate and
-          check its release documents.
+          The repository shall rely on PrintMark, CanvasNet, and FileAssert to generate and
+          check its release documents and README banner.
         tags: [quality]
         justification: |
-          The release documents are converted from Markdown to HTML by Pandoc (with
-          diagrams drawn by the CanvasNet filter), rendered to PDF by WeasyPrint, and
-          checked by FileAssert. This grouping requirement links those OTS requirements
-          to the quality root so they participate in orphan detection.
+          The release documents are compiled from Markdown to PDF by PrintMark (which draws
+          the diagrams of the documents itself) and checked by FileAssert, and CanvasNet draws
+          the README hero image and checks that the committed image is current. This grouping
+          requirement links those OTS requirements to the quality root so they participate in
+          orphan detection.
         children:
-          - SpdxTool-OTS-Pandoc
-          - SpdxTool-OTS-Pandoc-Template
-          - SpdxTool-OTS-Pandoc-Toc
-          - SpdxTool-OTS-Pandoc-NumberSections
-          - SpdxTool-OTS-WeasyPrint
-          - SpdxTool-OTS-CanvasNet-PandocFilter
+          - SpdxTool-OTS-PrintMark
           - SpdxTool-OTS-CanvasNet-Render
           - SpdxTool-OTS-FileAssert-Operational
           - SpdxTool-OTS-FileAssert-Validates
