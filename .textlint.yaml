@@ -46,23 +46,31 @@ files:
 words:
   - Dema
   - DEMA
+  - cyclonedx
   - demaconsulting
   - devtoolof
   - distinguishability
   - dotnettool
+  - fileshare
   - invalidoption
   - lintmark
   - MSBUILDDISABLENODEREUSE
   - ncipollo
   - nestings
   - netstandard
+  - newpage
   - noassertion
   - NOASSERTION
   - notools
   - noversion
+  - nullglob
+  - pdfa
+  - printmark
   - rezip
   - Rezip
   - sarif
+  - sbommark
+  - sboms
   - Sensmetry
   - Sarif
   - SARIF
@@ -77,6 +85,7 @@ words:
   - unidirectionality
   - validfile
   - venv
+  - Visio
   - withtools
   - yamldotnet
   - yamlfix
