@@ -9,7 +9,7 @@ FileAssert is verified through two complementary approaches:
   engine is functional. These tests provide objective evidence that the tool binary is present,
   loads successfully, and can perform assertions.
 - **CI pipeline evidence**: FileAssert is invoked multiple times during each CI run to validate
-  HTML, PDF, SVG, and SonarScanner artifacts produced by Pandoc, WeasyPrint, SysML2Tools, and SonarScanner. A
+  PDF, SVG, and SonarScanner artifacts produced by PrintMark, SysML2Tools, and SonarScanner. A
   passing pipeline run — in which all FileAssert assertion steps exit with code 0 — constitutes
   evidence that the document-validation capability is operating correctly.
 

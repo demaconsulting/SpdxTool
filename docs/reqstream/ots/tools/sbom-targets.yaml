@@ -12,14 +12,14 @@ sections:
             tags:
               - ots
             justification: |
-              Microsoft.Sbom.Targets is a private build-time package reference of the
-              DemaConsulting.SpdxTool and DemaConsulting.SpdxTool.Targets projects. Its
-              GenerateSbomTarget runs after Pack and writes the SPDX SBOM of each published
-              package to _manifest/spdx_2.2/manifest.spdx.json inside the .nupkg; the SpdxTool
-              Targets then decorate that SBOM. The Targets tests pack fixture projects that
-              reference Microsoft.Sbom.Targets with GenerateSBOM enabled and assert that the
-              packed .nupkg contains the SBOM manifest, which demonstrates the generation on
-              every pipeline run.
+              Microsoft.Sbom.Targets is a private build-time package reference of the Targets test
+              fixture projects, and of the projects that consume DemaConsulting.SpdxTool.Targets. Its
+              GenerateSbomTarget runs after Pack and writes the SPDX SBOM of a package to
+              _manifest/spdx_2.2/manifest.spdx.json inside the .nupkg; the SpdxTool Targets then
+              decorate that SBOM. The Targets tests pack fixture projects that reference
+              Microsoft.Sbom.Targets with GenerateSBOM enabled and assert that the packed .nupkg
+              contains the SBOM manifest, which demonstrates the generation on every pipeline run.
+              The published SpdxTool packages no longer reference it: SbomMark generates their SBOMs.
             tests:
               - SpdxToolTargets_DecorateSbom_SingleTfm_True_DecoratesSbom
               - SpdxToolTargets_DecorateSbom_MultiTfm_True_DecoratesSbom

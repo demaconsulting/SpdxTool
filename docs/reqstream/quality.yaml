@@ -68,14 +68,35 @@ sections:
           - SpdxTool-OTS-SonarMark-MarkdownReport
           - SpdxTool-OTS-SonarScanner-Analysis
 
-      - id: SpdxTool-Quality-SbomGeneration
-        title: The repository shall rely on Microsoft.Sbom.Targets to generate the SBOM of each published package.
+      - id: SpdxTool-Quality-PackageSbom
+        title: >-
+          The published packages shall embed accurate, verifiable CycloneDX and SPDX SBOMs meeting NTIA minimum
+          elements.
         tags: [quality]
         justification: |
-          Each published NuGet package carries an SPDX SBOM generated during dotnet pack
-          by Microsoft.Sbom.Targets, a private build-time package reference that never
-          ships. This grouping requirement links that OTS requirement to the quality root
-          so it participates in orphan detection.
+          Consumers inventory the components of a package from its SBOM, so the SBOM must describe every
+          component that the package ships. SbomMark generates the SBOMs of the tool package and of the
+          Targets package during packing, and verifies, checks, extracts, and reports them in CI. The SBOMs
+          are consumed by package users and release reviewers, not by tool callers. This grouping requirement
+          links the SbomMark OTS requirement to the quality root so it participates in orphan detection
+          without being falsely reported as disconnected from SpdxTool functionality.
+        children:
+          - SpdxTool-OTS-SbomMark
+        tests:
+          - SbomMarkTool_VerifyPackage
+          - SbomMark_PackageSboms
+
+      - id: SpdxTool-Quality-SbomGeneration
+        title: >-
+          The repository shall rely on Microsoft.Sbom.Targets to exercise the SBOM decoration of the
+          Targets package.
+        tags: [quality]
+        justification: |
+          The DemaConsulting.SpdxTool.Targets package decorates the SBOM that Microsoft.Sbom.Targets
+          generates for the project that references it, so the Targets tests pack fixture projects that
+          reference Microsoft.Sbom.Targets as a private build-time package reference. It is no longer a
+          reference of the published packages, whose own SBOMs SbomMark generates. This grouping requirement
+          links that OTS requirement to the quality root so it participates in orphan detection.
         children:
           - SpdxTool-OTS-SbomTargets-Generation
 
@@ -118,21 +139,17 @@ sections:
 
       - id: SpdxTool-Quality-DocumentationGeneration
         title: >-
-          The repository shall rely on Pandoc, WeasyPrint, CanvasNet, and FileAssert to generate and
-          check its release documents.
+          The repository shall rely on PrintMark, CanvasNet, and FileAssert to generate and
+          check its release documents and README banner.
         tags: [quality]
         justification: |
-          The release documents are converted from Markdown to HTML by Pandoc (with
-          diagrams drawn by the CanvasNet filter), rendered to PDF by WeasyPrint, and
-          checked by FileAssert. This grouping requirement links those OTS requirements
-          to the quality root so they participate in orphan detection.
+          The release documents are compiled from Markdown to PDF by PrintMark (which draws
+          the diagrams of the documents itself) and checked by FileAssert, and CanvasNet draws
+          the README hero image and checks that the committed image is current. This grouping
+          requirement links those OTS requirements to the quality root so they participate in
+          orphan detection.
         children:
-          - SpdxTool-OTS-Pandoc
-          - SpdxTool-OTS-Pandoc-Template
-          - SpdxTool-OTS-Pandoc-Toc
-          - SpdxTool-OTS-Pandoc-NumberSections
-          - SpdxTool-OTS-WeasyPrint
-          - SpdxTool-OTS-CanvasNet-PandocFilter
+          - SpdxTool-OTS-PrintMark
           - SpdxTool-OTS-CanvasNet-Render
           - SpdxTool-OTS-FileAssert-Operational
           - SpdxTool-OTS-FileAssert-Validates

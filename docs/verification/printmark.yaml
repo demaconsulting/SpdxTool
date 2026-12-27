@@ -1,0 +1,88 @@
+---
+# SpdxTool Software Verification Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: verification
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - spdx-tool.md
+      - spdx-tool/commands.md
+      - spdx-tool/commands/add-package.md
+      - spdx-tool/commands/add-relationship.md
+      - spdx-tool/commands/command-entry.md
+      - spdx-tool/commands/command-error-exception.md
+      - spdx-tool/commands/commands-registry.md
+      - spdx-tool/commands/command-usage-exception.md
+      - spdx-tool/commands/command.md
+      - spdx-tool/commands/copy-package.md
+      - spdx-tool/commands/diagram.md
+      - spdx-tool/commands/find-package.md
+      - spdx-tool/commands/get-version.md
+      - spdx-tool/commands/hash.md
+      - spdx-tool/commands/help.md
+      - spdx-tool/commands/print.md
+      - spdx-tool/commands/query.md
+      - spdx-tool/commands/rename-id.md
+      - spdx-tool/commands/run-workflow.md
+      - spdx-tool/commands/set-variable.md
+      - spdx-tool/commands/to-markdown.md
+      - spdx-tool/commands/update-package.md
+      - spdx-tool/commands/validate.md
+      - spdx-tool/context.md
+      - spdx-tool/help-command.md
+      - spdx-tool/program.md
+      - spdx-tool/self-test.md
+      - spdx-tool/self-test/validate.md
+      - spdx-tool/self-test/validate-add-package.md
+      - spdx-tool/self-test/validate-add-relationship.md
+      - spdx-tool/self-test/validate-basic.md
+      - spdx-tool/self-test/validate-copy-package.md
+      - spdx-tool/self-test/validate-diagram.md
+      - spdx-tool/self-test/validate-find-package.md
+      - spdx-tool/self-test/validate-get-version.md
+      - spdx-tool/self-test/validate-hash.md
+      - spdx-tool/self-test/validate-ntia.md
+      - spdx-tool/self-test/validate-query.md
+      - spdx-tool/self-test/validate-rename-id.md
+      - spdx-tool/self-test/validate-run-nuget-workflow.md
+      - spdx-tool/self-test/validate-to-markdown.md
+      - spdx-tool/self-test/validate-update-package.md
+      - spdx-tool/spdx.md
+      - spdx-tool/spdx/relationship-direction.md
+      - spdx-tool/spdx/spdx-helpers.md
+      - spdx-tool/utility.md
+      - spdx-tool/utility/temporary-directory.md
+      - spdx-tool/utility/path-helpers.md
+      - spdx-tool/utility/wildcard.md
+      - spdx-tool-targets.md
+      - ots.md
+      - ots/yamldotnet.md
+      - ots/spdx-model.md
+      - ots/nuget-caching.md
+      - ots/test-results.md
+      - ots/help-cards.md
+      - ots/tools/xunit.md
+      - ots/tools/buildmark.md
+      - ots/tools/canvasnet.md
+      - ots/tools/fileassert.md
+      - ots/tools/lintmark.md
+      - ots/tools/printmark.md
+      - ots/tools/reqstream.md
+      - ots/tools/reviewmark.md
+      - ots/tools/sarifmark.md
+      - ots/tools/sbom-targets.md
+      - ots/tools/sbommark.md
+      - ots/tools/sonarmark.md
+      - ots/tools/sonarscanner.md
+      - ots/tools/sysml2tools.md
+      - ots/tools/textlint.md
+      - ots/tools/versionmark.md
+      - ots/tools/yamllint.md

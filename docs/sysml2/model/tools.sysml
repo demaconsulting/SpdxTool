@@ -10,17 +10,17 @@ package OtsTools {
         part canvasNet : CanvasNet;
         part fileAssert : FileAssert;
         part lintMark : LintMark;
-        part pandoc : Pandoc;
+        part printMark : PrintMark;
         part reqStream : ReqStream;
         part reviewMark : ReviewMark;
         part sarifMark : SarifMark;
+        part sbomMark : SbomMark;
         part sbomTargets : SbomTargets;
         part sonarMark : SonarMark;
         part sonarScanner : SonarScanner;
         part sysml2Tools : SysML2Tools;
         part textLint : TextLint;
         part versionMark : VersionMark;
-        part weasyPrint : WeasyPrint;
         part xunit : xUnit;
         part yamlLint : YamlLint;
     }
@@ -36,7 +36,7 @@ package OtsTools {
     }
 
     part def CanvasNet {
-        doc /* OTS tool: DemaConsulting.CanvasNet.Tool, diagram and image rendering tool. */
+        doc /* OTS tool: DemaConsulting.CanvasNet.Tool, hero image rendering and comparison tool. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/tools/canvasnet.md");
@@ -65,13 +65,13 @@ package OtsTools {
         }
     }
 
-    part def Pandoc {
-        doc /* OTS tool: DemaConsulting.PandocTool, Markdown-to-HTML conversion tool. */
+    part def PrintMark {
+        doc /* OTS tool: DemaConsulting.PrintMark.Tool, Markdown-to-PDF document compiler. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/tools/pandoc.md");
-            verificationFiles = ("docs/verification/ots/tools/pandoc.md");
-            requirementFiles = ("docs/reqstream/ots/tools/pandoc.yaml");
+            designFiles = ("docs/design/ots/tools/printmark.md");
+            verificationFiles = ("docs/verification/ots/tools/printmark.md");
+            requirementFiles = ("docs/reqstream/ots/tools/printmark.yaml");
         }
     }
 
@@ -155,18 +155,18 @@ package OtsTools {
         }
     }
 
-    part def WeasyPrint {
-        doc /* OTS tool: DemaConsulting.WeasyPrintTool, HTML-to-PDF conversion tool. */
+    part def SbomMark {
+        doc /* OTS tool: DemaConsulting.SbomMark.MSBuild and DemaConsulting.SbomMark.Tool, package SBOM generation and checking tool. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/tools/weasyprint.md");
-            verificationFiles = ("docs/verification/ots/tools/weasyprint.md");
-            requirementFiles = ("docs/reqstream/ots/tools/weasyprint.yaml");
+            designFiles = ("docs/design/ots/tools/sbommark.md");
+            verificationFiles = ("docs/verification/ots/tools/sbommark.md");
+            requirementFiles = ("docs/reqstream/ots/tools/sbommark.yaml");
         }
     }
 
     part def SbomTargets {
-        doc /* OTS tool: Microsoft.Sbom.Targets, private build-time package that generates the SBOM of each published package during dotnet pack. */
+        doc /* OTS tool: Microsoft.Sbom.Targets, private build-time package that generates the SBOM of the Targets test fixture packages during dotnet pack. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/tools/sbom-targets.md");
