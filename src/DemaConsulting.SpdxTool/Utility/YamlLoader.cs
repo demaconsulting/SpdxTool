@@ -159,6 +159,7 @@ internal static class YamlLoader
             switch (parser.Current)
             {
                 case Scalar scalar:
+                    var scalarAnchor = scalar.Anchor;
                     var scalarNode = new YamlScalarNode(scalar.Value ?? string.Empty, scalar.Tag ?? string.Empty)
                     {
                         Start = scalar.Start,
@@ -166,9 +167,10 @@ internal static class YamlLoader
                     };
                     size = 1;
                     parser.MoveNext();
-                    return Register(scalar, scalarNode, size);
+                    return Register(scalarAnchor, scalarNode, size);
 
                 case SequenceStart sequenceStart:
+                    var sequenceAnchor = sequenceStart.Anchor;
                     var sequenceNode = new YamlSequenceNode(sequenceStart.Tag ?? string.Empty)
                     {
                         Start = sequenceStart.Start
@@ -183,9 +185,10 @@ internal static class YamlLoader
 
                     sequenceNode.End = parser.Current.End;
                     parser.MoveNext();
-                    return Register(sequenceStart, sequenceNode, size);
+                    return Register(sequenceAnchor, sequenceNode, size);
 
                 case MappingStart mappingStart:
+                    var mappingAnchor = mappingStart.Anchor;
                     var mappingNode = new YamlMappingNode { Start = mappingStart.Start };
                     size = 1;
                     parser.MoveNext();
@@ -203,7 +206,7 @@ internal static class YamlLoader
 
                     mappingNode.End = parser.Current.End;
                     parser.MoveNext();
-                    return Register(mappingStart, mappingNode, size);
+                    return Register(mappingAnchor, mappingNode, size);
 
                 case AnchorAlias alias:
                     // An alias is not a NodeEvent, so it is handled on its own, as a key too
@@ -231,19 +234,23 @@ internal static class YamlLoader
         }
 
         /// <summary>
-        ///     Defines the anchor of a completed node, when the event carries one.
+        ///     Defines the anchor of a completed node, when its event carried one.
         /// </summary>
+        /// <remarks>
+        ///     The anchor is read from the event before the parser advances, because the parser may reuse an event
+        ///     object for the next event.
+        /// </remarks>
         /// <typeparam name="T">The type of the node.</typeparam>
-        /// <param name="nodeEvent">The event that started the node.</param>
+        /// <param name="anchor">The anchor of the event that started the node; null or empty when it had none.</param>
         /// <param name="node">The completed node.</param>
         /// <param name="size">The number of nodes the node stands for.</param>
         /// <returns>The node.</returns>
-        private T Register<T>(NodeEvent nodeEvent, T node, long size)
+        private T Register<T>(string? anchor, T node, long size)
             where T : YamlNode
         {
-            if (!string.IsNullOrEmpty(nodeEvent.Anchor))
+            if (!string.IsNullOrEmpty(anchor))
             {
-                _anchors[nodeEvent.Anchor] = (node, size);
+                _anchors[anchor] = (node, size);
             }
 
             return node;
