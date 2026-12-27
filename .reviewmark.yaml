@@ -154,6 +154,7 @@ reviews:
       - docs/reqstream/spdx-tool/utility/temporary-directory.yaml
       - docs/reqstream/spdx-tool/utility/path-helpers.yaml
       - docs/reqstream/spdx-tool/utility/wildcard.yaml
+      - docs/reqstream/spdx-tool/utility/yaml-loader.yaml
       - docs/reqstream/spdx-tool/spdx/spdx-helpers.yaml
       - docs/reqstream/spdx-tool/spdx/relationship-direction.yaml
       - docs/reqstream/spdx-tool/spdx/spdx.yaml
@@ -163,12 +164,14 @@ reviews:
       - docs/design/spdx-tool/spdx.md
       - docs/design/spdx-tool/utility/path-helpers.md
       - docs/design/spdx-tool/utility/wildcard.md
+      - docs/design/spdx-tool/utility/yaml-loader.md
       - docs/design/spdx-tool/spdx/spdx-helpers.md
       - docs/design/spdx-tool/spdx/relationship-direction.md
       - docs/verification/spdx-tool/utility.md
       - docs/verification/spdx-tool/utility/temporary-directory.md
       - docs/verification/spdx-tool/utility/path-helpers.md
       - docs/verification/spdx-tool/utility/wildcard.md
+      - docs/verification/spdx-tool/utility/yaml-loader.md
       - docs/verification/spdx-tool/spdx/spdx-helpers.md
       - docs/verification/spdx-tool/spdx/relationship-direction.md
       - src/DemaConsulting.SpdxTool/Utility/**
@@ -494,3 +497,12 @@ reviews:
       - docs/verification/spdx-tool/utility/wildcard.md
       - src/DemaConsulting.SpdxTool/Utility/Wildcard.cs
       - test/DemaConsulting.SpdxTool.Tests/Utility/WildcardTests.cs
+  - id: SpdxTool-Utility-YamlLoader
+    title: Review that SpdxTool Utility YamlLoader Implementation is Correct
+    paths:
+      - docs/reqstream/spdx-tool/utility/yaml-loader.yaml
+      - docs/design/spdx-tool/utility/yaml-loader.md
+      - docs/verification/spdx-tool/utility/yaml-loader.md
+      - src/DemaConsulting.SpdxTool/Utility/YamlLoader.cs
+      - src/DemaConsulting.SpdxTool/Utility/YamlNodes.cs
+      - test/DemaConsulting.SpdxTool.Tests/Utility/YamlLoaderTests.cs

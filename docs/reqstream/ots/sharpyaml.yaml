@@ -1,0 +1,43 @@
+---
+# SharpYaml OTS requirements
+#
+# The version is an exact pin. The test SharpYaml_Assembly_IsTheReviewedVersion in Ots/SharpYamlTests.cs
+# protects that pin (it fails on every version bump so that an upgrade re-runs the pin tests on purpose); it
+# verifies no behavior of the library and is therefore not linked to a requirement. The other pin tests record
+# the behavior SpdxTool depends on, so a library upgrade fails them first.
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SharpYaml Requirements
+        requirements:
+          - id: SpdxTool-OTS-SharpYaml
+            title: >-
+              SharpYaml shall parse YAML text into a stream of events that carry raw scalar text, tags,
+              anchors, aliases, and zero-based positions, refuse a document nested beyond the limit it is
+              given, and report malformed text with a reason and a position.
+            tags:
+              - ots
+            justification: |
+              SharpYaml is the YAML parsing library used to read workflow files. SpdxTool builds its own
+              tree of nodes from the events, so the events must keep the raw text of every scalar (a null
+              spelling is a value, not a missing value), the tags and anchors that tell keys apart, the
+              aliases as events of their own, and the position of every node. A repeated key, an alias
+              without an anchor, and an alias expansion beyond the limit are SpdxTool's own checks on those
+              events. The nesting limit protects the process from a stack overflow, which cannot be caught,
+              and malformed text must fail with a reason and a position so that the run-workflow command
+              can report it with the workflow location. These behaviors are treated as a single requirement
+              because each is a property of the one parsing operation that the YAML loader depends on.
+            tests:
+              - SpdxTool_SelfTest_ValidateFlag_Succeeds
+              - RunWorkflow_Run_ValidWorkflowFile_ExecutesWorkflow
+              - RunWorkflow_Run_InvalidWorkflowFile_ReportsError
+              - RunWorkflow_Run_WithDefaultParameters_UsesDefaults
+              - RunWorkflow_Run_WithSpecifiedParameters_UsesSpecified
+              - RunWorkflow_Run_SyntaxError_ReportsLineAndColumn
+              - SharpYaml_Parser_Scalars_ExposeRawTextTagAnchorAndZeroBasedMarks
+              - SharpYaml_Parser_Alias_IsAnEventThatIsNotANodeEvent
+              - SharpYaml_Parser_Stream_ReportsEveryDocument
+              - SharpYaml_Parser_NestingLimit_RefusesDeeperDocumentWithMark
+              - SharpYaml_Parser_SyntaxError_ReportsReasonAndZeroBasedMark
+              - SharpYaml_Parser_ControlCharacter_IsRefusedWithMark
+              - SharpYaml_YamlException_CreatedWithMarkAndReason_KeepsBoth

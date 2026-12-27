@@ -6,7 +6,7 @@ SbomMark (`DemaConsulting.SbomMark.MSBuild` and `DemaConsulting.SbomMark.Tool`) 
 package of the repository its software bill of materials (SBOM): a CycloneDX 1.6 and an SPDX 2.3 document that
 describe the package, the components it contains, and the files it ships. Consumers of the packages can use them to
 inventory their dependencies and match them against vulnerability data. The tool package ships the runtime packages
-it references (SpdxModel, NuGet.Caching, HelpCards, TestResults, and YamlDotNet) together with their transitive
+it references (SpdxModel, NuGet.Caching, HelpCards, TestResults, and SharpYaml) together with their transitive
 dependencies, so its SBOMs list each of them; the build-time packages are listed only as components that do not
 ship. The Targets package ships only MSBuild targets, so its SBOMs list no shipped dependencies.
 

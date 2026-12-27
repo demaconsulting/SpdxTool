@@ -1,5 +1,6 @@
 package SpdxTool_AddPackage {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def AddPackage {
         doc /* Workflow-only command that adds or enhances a package in an SPDX document and optionally relates it to other elements. */
@@ -13,7 +14,8 @@ package SpdxTool_AddPackage {
         }
     }
 
-    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
     dependency AddPackage to OtsDependencies::SpdxModel;
-    dependency AddPackage to OtsDependencies::YamlDotNet;
+    dependency AddPackage to OtsDependencies::SharpYaml;
+    dependency AddPackage to YamlLoader;
 }

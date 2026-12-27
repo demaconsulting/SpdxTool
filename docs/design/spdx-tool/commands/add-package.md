@@ -101,7 +101,8 @@ to the document (propagated from AddRelationship.Add).
 - SpdxHelpers (Spdx units — LoadJsonDocument, SaveJsonDocument)
 - AddRelationship (sibling command — Parse and Add static methods)
 - RenameId (sibling command — Rename static method for package ID update on enhance)
-- YamlDotNet (YamlMappingNode, YamlSequenceNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode, YamlSequenceNode)
 
 #### Callers
 

@@ -49,7 +49,8 @@ an undefined variable reference, an empty variable name, or an unmatched macro d
 
 - Command (abstract base class)
 - Context (output channel — WriteLine method)
-- YamlDotNet (YamlMappingNode, YamlSequenceNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode, YamlSequenceNode)
 
 #### Callers
 

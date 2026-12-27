@@ -56,7 +56,7 @@ sections:
                   Workflows need to store extracted values for use in downstream steps;
                   the output input specifies the target variable.
                 children:
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - Query_Run_DotNetVersionInWorkflow_StoresVersion
 

@@ -137,7 +137,8 @@ candidate's id, name, version, filename, and download location.
 - SpdxDocument, SpdxPackage (DemaConsulting.SpdxModel)
 - SpdxHelpers (Spdx units)
 - Wildcard (Utility subsystem — wildcard pattern matching)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

@@ -66,7 +66,8 @@ validation issues; message indicates the count and file name.
 - Command (abstract base class)
 - SpdxDocument (DemaConsulting.SpdxModel — Validate method)
 - SpdxHelpers (Spdx units)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

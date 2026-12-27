@@ -252,7 +252,7 @@ public partial class ProgramTests
         Assert.True(Program.IsExpectedError(new FormatException("bad")));
         Assert.True(Program.IsExpectedError(new InvalidDataException("bad")));
         Assert.True(Program.IsExpectedError(new System.Text.Json.JsonException("bad")));
-        Assert.True(Program.IsExpectedError(new YamlDotNet.Core.YamlException("bad")));
+        Assert.True(Program.IsExpectedError(new SharpYaml.YamlException("bad")));
         Assert.True(Program.IsExpectedError(new HttpRequestException("bad")));
     }
 

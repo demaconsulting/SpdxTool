@@ -19,8 +19,8 @@
 // SOFTWARE.
 
 using System.Security.Cryptography;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using DemaConsulting.SpdxTool.Utility;
+using SharpYaml;
 
 namespace DemaConsulting.SpdxTool.Commands;
 

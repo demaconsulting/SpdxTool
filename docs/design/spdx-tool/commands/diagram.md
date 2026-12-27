@@ -89,7 +89,8 @@ or ArgumentException). A missing folder is created first through PathHelpers.Cre
 - SpdxHelpers (Spdx units)
 - PathHelpers (Utility units — creates the folder of the mermaid file)
 - System.Text.StringBuilder
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

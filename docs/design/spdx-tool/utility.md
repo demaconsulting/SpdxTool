@@ -5,16 +5,20 @@
 ### Overview
 
 The Utility subsystem provides stateless cross-cutting helper units shared across the
-DemaConsulting.SpdxTool system (namespace DemaConsulting.SpdxTool.Utility). It contains three
+DemaConsulting.SpdxTool system (namespace DemaConsulting.SpdxTool.Utility). It contains four
 units:
 
 - TemporaryDirectory - disposable self-validation temporary folders rooted under the current
   working directory.
 - PathHelpers - safe path combining that rejects path-traversal sequences.
 - Wildcard - glob-style pattern matching via compiled regular expressions.
+- YamlLoader - loading of workflow YAML text into a tree of scalar, sequence, and mapping nodes
+  within fixed nesting and alias limits.
 
 TemporaryDirectory is consumed by the SelfTest subsystem and by the test suite. PathHelpers and
-Wildcard are consumed by the Commands subsystem. The subsystem
+Wildcard are consumed by the Commands subsystem. YamlLoader and its node types are consumed by the
+Commands subsystem: RunWorkflow loads workflow text through it and every command reads the inputs
+of its step from the nodes. The subsystem
 has no internal dispatcher; units are invoked directly by their consumers through static method
 calls.
 
@@ -55,6 +59,19 @@ evaluation timeout to guard against catastrophic backtracking.
 - *Constraints*: Matching is always case-insensitive; the regex evaluation timeout is fixed at
   100 milliseconds.
 
+**YamlLoader.Load**: Loads every document of a YAML text into a tree of `YamlScalarNode`,
+`YamlSequenceNode`, and `YamlMappingNode` objects built from the parsing events of SharpYaml.
+
+- *Type*: Static method (internal) and the public node types of `YamlNodes.cs`, which the public
+  `Command` contract takes.
+- *Role*: Provider.
+- *Contract*: Returns the root node of each document in order, with the raw text of every scalar and
+  the zero-based start and end marks of every node; an alias is the node of its anchor. Throws a
+  SharpYaml `YamlException` with a position for malformed text, for a key repeated in a mapping, for
+  an alias without an anchor defined earlier in its document, for nesting beyond 64 levels, and for
+  aliases that expand beyond 100,000 nodes.
+- *Constraints*: Both limits are fixed constants. The text is parsed as a string, never a stream.
+
 ### Design
 
 PathHelpers is invoked by the RunWorkflow command when resolving workflow file paths within a
@@ -71,3 +88,9 @@ directory tree on disposal.
 Wildcard.IsMatch is invoked by the FindPackage command and other commands that accept glob-style
 name filters to match against SPDX package names or element IDs. The conversion of a wildcard
 pattern to a regular expression is performed inline on each call; patterns are not cached.
+
+YamlLoader.Load is invoked by RunWorkflow for every workflow file, URL, or NuGet workflow. It reads
+the parsing events of SharpYaml forward and builds its own nodes, so that a step reads its inputs as
+the text the author wrote and a problem is reported at a position. The recursion is bounded by the
+nesting limit given to the parser, and the aliases of a document are counted against the expansion
+limit as the tree is built.

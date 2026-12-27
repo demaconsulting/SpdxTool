@@ -12,7 +12,7 @@ OTS items fall into two categories:
 dependencies of the published NuGet package. They are parts of the SpdxTool system in the SysML2
 model, and each unit that uses one declares a dependency on it:
 
-- **YamlDotNet**: YAML deserialization for workflow input files
+- **SharpYaml**: YAML parsing for workflow input files
 - **DemaConsulting.SpdxModel**: SPDX document object model, JSON serialization, and validation
 - **DemaConsulting.NuGet.Caching**: NuGet package caching for the run-workflow command
 - **DemaConsulting.TestResults**: test result collection and TRX and JUnit XML serialization for

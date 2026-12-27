@@ -43,13 +43,13 @@ package OtsDependencies {
         }
     }
 
-    part def YamlDotNet {
-        doc /* OTS: YamlDotNet, used to parse workflow YAML files. */
+    part def SharpYaml {
+        doc /* OTS: SharpYaml, used to parse workflow YAML files. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/yamldotnet.md");
-            verificationFiles = ("docs/verification/ots/yamldotnet.md");
-            requirementFiles = ("docs/reqstream/ots/yamldotnet.yaml");
+            designFiles = ("docs/design/ots/sharpyaml.md");
+            verificationFiles = ("docs/verification/ots/sharpyaml.md");
+            requirementFiles = ("docs/reqstream/ots/sharpyaml.yaml");
         }
     }
 }

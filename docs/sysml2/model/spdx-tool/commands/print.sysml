@@ -1,5 +1,6 @@
 package SpdxTool_Print {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def Print {
         doc /* Command that writes lines of text to the console. */
@@ -13,6 +14,7 @@ package SpdxTool_Print {
         }
     }
 
-    // Reads its workflow step inputs through YamlDotNet
-    dependency Print to OtsDependencies::YamlDotNet;
+    // Reads its workflow step inputs through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
+    dependency Print to OtsDependencies::SharpYaml;
+    dependency Print to YamlLoader;
 }

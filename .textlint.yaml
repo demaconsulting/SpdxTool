@@ -87,7 +87,7 @@ words:
   - venv
   - Visio
   - withtools
-  - yamldotnet
+  - sharpyaml
   - yamlfix
 
 # Exclude common build artifacts, dependencies, and vendored third-party code

@@ -1,5 +1,6 @@
 package SpdxTool_Help {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def Help {
         doc /* Workflow step that displays the extended usage details for a named command. */
@@ -13,6 +14,7 @@ package SpdxTool_Help {
         }
     }
 
-    // Reads its workflow step inputs through YamlDotNet
-    dependency Help to OtsDependencies::YamlDotNet;
+    // Reads its workflow step inputs through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
+    dependency Help to OtsDependencies::SharpYaml;
+    dependency Help to YamlLoader;
 }

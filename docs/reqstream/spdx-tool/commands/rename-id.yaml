@@ -59,7 +59,7 @@ sections:
                   part of multi-step automated workflows, which is the primary use-case for
                   scripted SPDX document manipulation.
                 children:
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - RenameId_Run_WorkflowInvocation_RenamesId
 

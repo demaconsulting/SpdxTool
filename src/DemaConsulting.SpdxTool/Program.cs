@@ -21,7 +21,7 @@
 using System.Reflection;
 using System.Text.Json;
 using DemaConsulting.SpdxTool.Commands;
-using YamlDotNet.Core;
+using SharpYaml;
 using Validate = DemaConsulting.SpdxTool.SelfTest.Validate;
 
 namespace DemaConsulting.SpdxTool;

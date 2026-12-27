@@ -25,7 +25,7 @@ sections:
                   - SpdxTool-Commands-CopyPackage-ValidateWorkflowInvalidFiles
                   - SpdxTool-Commands-CopyPackage-PackageNotFound
                   - SpdxTool-OTS-SpdxModel-ObjectModel
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - CopyPackage_Run_OnCommandLine_CopiesPackage
                   - CopyPackage_Run_InWorkflow_CopiesPackage

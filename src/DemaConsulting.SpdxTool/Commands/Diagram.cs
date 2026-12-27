@@ -22,8 +22,7 @@ using System.Text;
 using DemaConsulting.SpdxModel;
 using DemaConsulting.SpdxTool.Spdx;
 using DemaConsulting.SpdxTool.Utility;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using SharpYaml;
 
 namespace DemaConsulting.SpdxTool.Commands;
 

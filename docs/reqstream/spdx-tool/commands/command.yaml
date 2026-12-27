@@ -37,7 +37,7 @@ sections:
                   Centralizing GetMapString ensures null is returned for missing entries and
                   variable expansion is applied uniformly across all commands.
                 children:
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - Command_GetMapString_MissingEntry_ReturnsNull
                   - Command_GetMapString_WithVariableExpansion_ReturnsExpanded

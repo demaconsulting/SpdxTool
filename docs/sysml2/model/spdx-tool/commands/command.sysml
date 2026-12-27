@@ -1,5 +1,6 @@
 package SpdxTool_Command {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def Command {
         doc /* Abstract base class defining the CLI and workflow-step execution contract shared by every command. */
@@ -13,6 +14,6 @@ package SpdxTool_Command {
         }
     }
 
-    // Reads workflow step inputs from YamlDotNet mapping nodes
-    dependency Command to OtsDependencies::YamlDotNet;
+    // Reads workflow step inputs from YamlLoader mapping nodes
+    dependency Command to YamlLoader;
 }

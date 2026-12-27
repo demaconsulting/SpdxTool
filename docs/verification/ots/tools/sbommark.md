@@ -74,7 +74,7 @@ which asserts that the dependency reports generated with `--build-dependencies` 
 
 **Expected**: Each package contains one `_manifest/cyclonedx_1.6/manifest.cdx.json` entry that names CycloneDX, and
 one `_manifest/spdx_2.3/manifest.spdx.json` entry that names SPDX-2.3. The CycloneDX entry of the tool package names
-the packages NuGet.Caching, SpdxModel, HelpCards, TestResults, and YamlDotNet.
+the packages NuGet.Caching, SpdxModel, HelpCards, TestResults, and SharpYaml.
 
 **Requirement coverage**: `SpdxTool-OTS-SbomMark`.
 

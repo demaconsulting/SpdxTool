@@ -83,7 +83,8 @@ used by another element in the document.
 - Command (abstract base class)
 - SpdxDocument, SpdxPackage, SpdxFile, SpdxSnippet, SpdxRelationship (DemaConsulting.SpdxModel)
 - SpdxHelpers (Spdx units)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

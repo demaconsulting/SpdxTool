@@ -110,7 +110,8 @@ thrown when a HasFiles entry references a missing SpdxFile in the source documen
 - SpdxHelpers (Spdx units)
 - AddRelationship (sibling command — Add static method for relationship insertion)
 - RenameId (sibling command — Rename static method for package ID reconciliation on enhance)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

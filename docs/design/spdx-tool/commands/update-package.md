@@ -79,7 +79,8 @@ the document; also thrown when an unrecognized field name is encountered in the 
 - Command (abstract base class)
 - SpdxDocument, SpdxPackage (DemaConsulting.SpdxModel)
 - SpdxHelpers (Spdx units)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

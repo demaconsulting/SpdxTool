@@ -1,5 +1,6 @@
 package SpdxTool_AddRelationship {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def AddRelationship {
         doc /* Command that adds relationships between SPDX elements in a document. */
@@ -13,7 +14,8 @@ package SpdxTool_AddRelationship {
         }
     }
 
-    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
     dependency AddRelationship to OtsDependencies::SpdxModel;
-    dependency AddRelationship to OtsDependencies::YamlDotNet;
+    dependency AddRelationship to OtsDependencies::SharpYaml;
+    dependency AddRelationship to YamlLoader;
 }

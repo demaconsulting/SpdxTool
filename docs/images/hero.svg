@@ -246,7 +246,7 @@
     <text class="mini" x="780" y="435" fill="#5b21b6" text-anchor="middle">1.2.0</text>
     <path d="M627 444 L627 470 L640 470" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
     <text class="mini" x="646" y="478" fill="#16a34a">+</text>
-    <text class="mini ink" x="664" y="478">YamlDotNet</text>
+    <text class="mini ink" x="664" y="478">SharpYaml</text>
     <text class="miniMono" x="646" y="522" fill="#7c3aed">DEPENDS_ON</text>
     <text class="label" x="728" y="585">Updated SBOM</text>
 

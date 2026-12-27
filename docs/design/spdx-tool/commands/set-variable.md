@@ -45,7 +45,8 @@ output fires, causing a `YamlException` in both cases.
 
 - Command (abstract base class)
 - Context (execution context)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

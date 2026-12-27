@@ -87,7 +87,8 @@ occurs during hashing; thrown by GenerateSha256 indirectly via CalculateSha256.
 
 - Command (abstract base class)
 - System.Security.Cryptography.SHA256
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

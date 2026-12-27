@@ -22,7 +22,7 @@ sections:
                   - SpdxTool-Commands-UpdatePackage-MissingPackageIdInput
                   - SpdxTool-Commands-UpdatePackage-UnrecognizedField
                   - SpdxTool-OTS-SpdxModel-ObjectModel
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - UpdatePackage_Run_InWorkflow_UpdatesPackage
 

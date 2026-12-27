@@ -7,14 +7,15 @@ sections:
           - id: SpdxTool-Utility-SharedHelpers
             title: >-
               The Utility subsystem shall provide shared cross-cutting utilities for
-              temporary directories, safe path operations, and wildcard matching.
+              temporary directories, safe path operations, wildcard matching, and YAML loading.
             justification: |
               Command implementations, self-validation steps, and tests need shared utility
               functions. Centralizing these in the Utility subsystem ensures consistent temporary
-              folder management, path-traversal protection, and pattern-matching behavior across
-              the tool. This is an intentional rollup requirement; full decomposition is provided by
-              the child requirements SpdxTool-Utility-TemporaryDirectory,
-              SpdxTool-Utility-PathHelpers, and SpdxTool-Utility-Wildcard.
+              folder management, path-traversal protection, pattern-matching behavior, and
+              workflow YAML reading across the tool. This is an intentional rollup requirement;
+              full decomposition is provided by the child requirements
+              SpdxTool-Utility-TemporaryDirectory, SpdxTool-Utility-PathHelpers,
+              SpdxTool-Utility-Wildcard, and SpdxTool-Utility-YamlLoader.
             children:
               - SpdxTool-Utility-TemporaryDirectory
               - SpdxTool-Utility-RejectTraversal
@@ -25,8 +26,13 @@ sections:
               - SpdxTool-Utility-Wildcard-Timeout
               - SpdxTool-Utility-Wildcard-NullArgs
               - SpdxTool-Utility-OutputFolder
+              - SpdxTool-Utility-YamlLoader
+              - SpdxTool-Utility-YamlLoader-Keys
+              - SpdxTool-Utility-YamlLoader-Limits
+              - SpdxTool-Utility-YamlLoader-Errors
             tests:
               - TemporaryDirectory_Constructor_CreatesDirectory
               - PathHelpers_SafePathCombine_ValidPaths_CombinesCorrectly
               - PathHelpers_SafePathCombine_PathTraversalWithDoubleDots_ThrowsArgumentException
               - Wildcard_IsMatch_ExactMatch_MatchesCorrectly
+              - YamlLoader_Load_MappingSequenceAndScalars_BuildsTree

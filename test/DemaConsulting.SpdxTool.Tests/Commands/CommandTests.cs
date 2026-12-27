@@ -19,7 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.SpdxTool.Commands;
-using YamlDotNet.RepresentationModel;
+using DemaConsulting.SpdxTool.Utility;
 
 namespace DemaConsulting.SpdxTool.Tests.Commands;
 

@@ -92,7 +92,7 @@ is malformed, or macro brackets are unmatched.
 
 #### Dependencies
 
-- YamlDotNet (YamlMappingNode, YamlSequenceNode)
+- YamlLoader (YamlMappingNode, YamlSequenceNode)
 - System.Text.StringBuilder (used by Expand)
 
 #### Callers

@@ -38,6 +38,6 @@ package SpdxTool {
         part nuGetCaching : NuGetCaching;
         part testResults : TestResults;
         part helpCards : HelpCards;
-        part yamlDotNet : YamlDotNet;
+        part sharpYaml : SharpYaml;
     }
 }

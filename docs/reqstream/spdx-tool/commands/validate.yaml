@@ -17,7 +17,7 @@ sections:
                   - SpdxTool-Commands-Validate-MissingInput
                   - SpdxTool-Commands-Validate-NtiaMinimum
                   - SpdxTool-OTS-SpdxModel-SchemaValidation
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - Validate_DoValidate_ValidSpdxFile_ReturnsNoErrors
                   - Validate_Run_ValidSpdxDocument_Succeeds

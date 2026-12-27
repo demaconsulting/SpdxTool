@@ -22,8 +22,7 @@ using System.Net;
 using System.Security.Cryptography;
 using DemaConsulting.NuGet.Caching;
 using DemaConsulting.SpdxTool.Utility;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using SharpYaml;
 
 namespace DemaConsulting.SpdxTool.Commands;
 
@@ -241,7 +240,7 @@ public sealed class RunWorkflow : Command
     ///     Execute the workflow
     /// </summary>
     /// <remarks>
-    ///     Throws <see cref="YamlDotNet.Core.YamlException"/> (rather than
+    ///     Throws <see cref="SharpYaml.YamlException"/> (rather than
     ///     <see cref="CommandErrorException"/>) for source-specification validation errors (both
     ///     <c>file</c> and <c>url</c> specified, or neither) because these represent structural
     ///     workflow configuration errors rather than runtime command failures. This is consistent
@@ -441,10 +440,9 @@ public sealed class RunWorkflow : Command
         try
         {
             // Load the document
-            var yaml = new YamlStream();
             using var input = new StreamReader(new MemoryStream(bytes));
-            yaml.Load(input);
-            var root = yaml.Documents[0].RootNode as YamlMappingNode ??
+            var documents = YamlLoader.Load(input.ReadToEnd());
+            var root = documents[0] as YamlMappingNode ??
                        throw new CommandErrorException(
                            $"Workflow {source} missing root mapping node");
 
@@ -519,7 +517,7 @@ public sealed class RunWorkflow : Command
         catch (YamlException ex)
         {
             throw new CommandErrorException(
-                $"Workflow {source} invalid at {ex.Start} - {ex.Message}", ex);
+                $"Workflow {source} invalid at {YamlLoader.Describe(ex.Start)} - {YamlLoader.Reason(ex)}", ex);
         }
     }
 

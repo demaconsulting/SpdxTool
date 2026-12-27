@@ -137,7 +137,8 @@ the `nuget` value does not contain the `:` separator.
 - PathHelpers (Utility subsystem — safe path combination)
 - System.Net.Http.HttpClient, HttpClientHandler
 - System.Security.Cryptography.SHA256
-- YamlDotNet (YamlStream, YamlMappingNode, YamlSequenceNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (Load, Describe, Reason, YamlMappingNode, YamlSequenceNode)
 
 #### Callers
 

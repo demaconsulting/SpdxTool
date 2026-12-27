@@ -72,7 +72,8 @@ thrown when the pattern is not matched in any line of the program output.
 - Command (abstract base class)
 - System.Diagnostics.Process, ProcessStartInfo
 - System.Text.RegularExpressions.Regex
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 
