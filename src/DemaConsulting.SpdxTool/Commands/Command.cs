@@ -18,7 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using YamlDotNet.RepresentationModel;
+using DemaConsulting.SpdxTool.Utility;
 
 namespace DemaConsulting.SpdxTool.Commands;
 
@@ -28,7 +28,7 @@ namespace DemaConsulting.SpdxTool.Commands;
 /// <remarks>
 ///     Each concrete command subclass implements two overloads of <c>Run</c>:
 ///     one for CLI invocation (receives a <c>string[]</c> arguments array) and one for
-///     workflow step invocation (receives a <see cref="YamlDotNet.RepresentationModel.YamlMappingNode"/>
+///     workflow step invocation (receives a <see cref="DemaConsulting.SpdxTool.Utility.YamlMappingNode"/>
 ///     and a variables dictionary). Helper methods such as <see cref="Expand"/>,
 ///     <see cref="GetMapString"/>, <see cref="GetMapMap"/>, <see cref="GetMapSequence"/>,
 ///     and <see cref="GetSequenceString"/> are provided for consistent YAML node extraction
@@ -71,7 +71,7 @@ public abstract class Command
     /// <param name="context">Execution context providing output and logging services. Must not be null.</param>
     /// <param name="step">YAML mapping node for this workflow step. Must not be null.</param>
     /// <param name="variables">Current workflow variable dictionary; may be mutated by the command.</param>
-    /// <exception cref="YamlDotNet.Core.YamlException">
+    /// <exception cref="SharpYaml.YamlException">
     ///     Thrown when required YAML keys are missing or have the wrong node type.
     /// </exception>
     /// <exception cref="CommandErrorException">

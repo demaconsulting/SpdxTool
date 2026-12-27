@@ -96,6 +96,24 @@ Token expansion resolves `${{ name }}` against the current workflow variable map
 To reference a process environment variable, use the `${{ environment.NAME }}` syntax.
 Undefined tokens cause the step to fail with an error.
 
+## YAML Syntax and Error Reporting
+
+Workflow files are read with the SharpYaml library. Every value is read as the text that was
+written, so `yes`, `010`, and `~` are passed to a command unchanged. Anchors and aliases may be
+used to reuse a value, but an alias must come after the anchor it names in the same YAML
+document. A key may appear only once in a mapping, and merge keys (`<<`) are ordinary keys.
+
+A workflow is read within fixed limits: nesting of more than 64 levels of mappings and sequences,
+and aliases that expand to more than 100,000 nodes, are reported as errors with their position.
+A problem in the YAML is reported with the workflow name and the position of the problem:
+
+```text
+Error: Workflow spdx-workflow.yaml invalid at Line: 5, Col: 3, Idx: 54 - Duplicate key inputs
+```
+
+The line and column count from one, and the index counts the characters from the start of the
+file from zero. The wording of a syntax error comes from the YAML library.
+
 ## Workflow Commands
 
 ### Add Package

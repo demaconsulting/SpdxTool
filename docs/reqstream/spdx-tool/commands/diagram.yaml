@@ -35,7 +35,7 @@ sections:
                   Workflow users need to generate Mermaid diagrams as part of automated
                   pipelines using structured YAML inputs rather than positional CLI arguments.
                 children:
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - Diagram_Run_InWorkflow_GeneratesDiagram
 

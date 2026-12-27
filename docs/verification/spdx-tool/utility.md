@@ -4,8 +4,9 @@
 
 The Utility subsystem is verified with focused unit tests in
 `test/DemaConsulting.SpdxTool.Tests/Utility/`. The tests verify the temporary-directory behavior
-implemented by `TemporaryDirectory`, the containment checks used by `PathHelpers`, and the
-wildcard-to-regular-expression behavior implemented by `Wildcard`.
+implemented by `TemporaryDirectory`, the containment checks used by `PathHelpers`, the
+wildcard-to-regular-expression behavior implemented by `Wildcard`, and the YAML loading
+implemented by `YamlLoader`.
 
 ### Test Environment
 
@@ -16,8 +17,9 @@ the test runner because the utility units are pure in-process helpers.
 
 Verification is acceptable when temporary directories are created under the current working
 directory, unique paths are generated, disposal cleans up the directory tree, path traversal and
-rooted-path inputs are rejected, safe relative paths are preserved, and wildcard matching behaves
-correctly for exact, `*`, and `?` patterns.
+rooted-path inputs are rejected, safe relative paths are preserved, wildcard matching behaves
+correctly for exact, `*`, and `?` patterns, and YAML workflow text loads into a tree with positions
+and fails with a position beyond the fixed limits.
 
 ### Test Scenarios
 
@@ -70,3 +72,19 @@ This scenario is tested by `Wildcard_IsMatch_NullInput_ThrowsArgumentNullExcepti
 correctly — an empty input matches an empty pattern, a non-empty input does not match an
 empty pattern, and an asterisk matches the empty string. This scenario is tested by
 `Wildcard_IsMatch_EmptyInputs_BehavesCorrectly`.
+
+**YamlLoaderTree**: workflow YAML loads into a tree of nodes that keep the raw text of every scalar and the
+position of every node. This scenario is tested by `YamlLoader_Load_MappingSequenceAndScalars_BuildsTree` and
+`YamlLoader_Load_ScalarSpellings_KeepRawText`.
+
+**YamlLoaderKeysAndAliases**: a repeated key, including one given by an alias, fails at the repeated key, and an
+alias without an anchor defined earlier fails. This scenario is tested by
+`YamlLoader_Load_DuplicateKey_ThrowsAtRepeatedKey`, `YamlLoader_Load_AliasKey_StillChecksDuplicateKey`, and
+`YamlLoader_Load_UnknownAlias_ThrowsAtStartOfText`.
+
+**YamlLoaderLimits**: a text nested beyond 64 levels or with aliases that expand beyond 100,000 nodes fails with a
+position. This scenario is tested by `YamlLoader_Load_NestingLimit_LoadsToLimitAndRefusesDeeper` and
+`YamlLoader_Load_AliasExpansionBeyondLimit_Throws`.
+
+**YamlLoaderErrors**: malformed YAML fails with a reason and a position. This scenario is tested by
+`YamlLoader_Load_SyntaxError_ReportsReasonAndPosition`.

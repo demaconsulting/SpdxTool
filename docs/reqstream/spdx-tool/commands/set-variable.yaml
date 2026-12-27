@@ -19,7 +19,7 @@ sections:
                   - SpdxTool-Commands-SetVariable-MissingOutput
                   - SpdxTool-Commands-SetVariable-ValueExpansion
                   - SpdxTool-Commands-SetVariable-LiteralOutput
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - SetVariable_Run_InWorkflow_SetsVariable
 

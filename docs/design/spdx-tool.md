@@ -138,8 +138,8 @@ must be installed as a .NET tool in the build environment for the target to succ
   to locate NuGet-embedded workflow files. See *NuGetCaching Integration Design*.
 - **DemaConsulting.TestResults** - test result writing for the self-validation suite; supports TRX
   and JUnit XML output formats. See *TestResults Integration Design*.
-- **YamlDotNet** - YAML parsing for workflow files and per-step command argument nodes.
-  See *YamlDotNet Integration Design*.
+- **SharpYaml** - YAML parsing for workflow files; the YamlLoader unit builds the per-step command argument
+  nodes from its parsing events. See *SharpYaml Integration Design*.
 - **DemaConsulting.HelpCards** - loads, validates, and serves the built-in help cards for the
   `help` command. See *HelpCards Integration Design*.
 
@@ -176,7 +176,7 @@ N/A - not a safety-classified software item.
    caught by the catch-all handler and reported via context.WriteError using ex.ToString(),
    which includes the full stack trace, to aid debugging of unexpected failures in CI environments.
 6. The selected command reads any required SPDX JSON documents from the file system via
-   SpdxHelpers.LoadJsonDocument, and YAML workflow files via YamlDotNet.
+   SpdxHelpers.LoadJsonDocument, and YAML workflow files via YamlLoader (SharpYaml).
 7. The command applies the requested transformation or query using SpdxHelpers, PathHelpers, and
    Wildcard as needed; variable tokens in YAML values are expanded by Command.Expand at execution
    time.

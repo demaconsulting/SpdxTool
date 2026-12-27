@@ -63,9 +63,10 @@ parts:
       - spdx-tool/utility/temporary-directory.md
       - spdx-tool/utility/path-helpers.md
       - spdx-tool/utility/wildcard.md
+      - spdx-tool/utility/yaml-loader.md
       - spdx-tool-targets.md
       - ots.md
-      - ots/yamldotnet.md
+      - ots/sharpyaml.md
       - ots/spdx-model.md
       - ots/nuget-caching.md
       - ots/test-results.md

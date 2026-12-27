@@ -20,7 +20,7 @@ sections:
                 children:
                   - SpdxTool-Commands-Help-YamlInvocation
                   - SpdxTool-Commands-Help-CliRejection
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - Help_Run_YamlInvocation_DisplaysHelp
                   - Help_Run_UnknownCommand_ReportsError

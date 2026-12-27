@@ -107,7 +107,8 @@ SpdxRelationships.Add raises an exception (for example duplicate relationships w
 - SpdxDocument, SpdxRelationship, SpdxRelationshipTypeExtensions (DemaConsulting.SpdxModel)
 - SpdxRelationships (DemaConsulting.SpdxModel.Transform)
 - SpdxHelpers (Spdx units)
-- YamlDotNet (YamlMappingNode, YamlSequenceNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode, YamlSequenceNode)
 
 #### Callers
 

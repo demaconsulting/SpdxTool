@@ -7,7 +7,7 @@ their internal implementation.
 
 ## Verification Strategy
 
-**Runtime OTS items** (YamlDotNet, DemaConsulting.SpdxModel, DemaConsulting.NuGet.Caching,
+**Runtime OTS items** (SharpYaml, DemaConsulting.SpdxModel, DemaConsulting.NuGet.Caching,
 DemaConsulting.TestResults, and DemaConsulting.HelpCards) are verified through the tests in
 `test/DemaConsulting.SpdxTool.Tests/` and through the SelfTest subsystem. The tests exercise the
 APIs consumed by SpdxTool and confirm that the required functionality works in the project's

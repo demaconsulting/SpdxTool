@@ -190,6 +190,161 @@ public partial class RunWorkflowTests
     }
 
     /// <summary>
+    ///     Runs a workflow written to a temporary file and returns the exit code and output
+    /// </summary>
+    /// <param name="contents">The YAML text of the workflow.</param>
+    /// <param name="output">The output of the run.</param>
+    /// <returns>The exit code of the run.</returns>
+    private static int RunWorkflowText(string contents, out string output)
+    {
+        const string fileName = "yaml-loader-workflow.yaml";
+        try
+        {
+            File.WriteAllText(fileName, contents);
+            return Runner.Run(
+                out output,
+                "dotnet",
+                "DemaConsulting.SpdxTool.dll",
+                "run-workflow",
+                fileName);
+        }
+        finally
+        {
+            File.Delete(fileName);
+        }
+    }
+
+    /// <summary>
+    ///     Test that a step error names the one-based line, column and character index of the step
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_StepMissingInput_ReportsStepPosition()
+    {
+        // Arrange: a print step without text on the second line
+        const string contents = "steps:\n  - command: print\n    inputs:\n      x: 1\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error names the file, the position of the step mapping, and the reason
+        Assert.Equal(1, exitCode);
+        Assert.Contains(
+            "Error: Workflow yaml-loader-workflow.yaml invalid at Line: 2, Col: 5, Idx: 11 - " +
+            "'print' command missing 'text' input",
+            output);
+    }
+
+    /// <summary>
+    ///     Test that a key repeated in one mapping is reported at the repeated key
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_DuplicateKey_ReportsPositionOfRepeatedKey()
+    {
+        // Arrange: a step whose inputs key is repeated on line 6
+        const string contents = "steps:\n  - command: print\n    inputs:\n      text:\n        - a\n    inputs: 1\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error names the repeated key and its position
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at Line: 6, Col: 5, Idx: 66 - Duplicate key inputs", output);
+    }
+
+    /// <summary>
+    ///     Test that a syntax error is reported with its one-based line and column
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_SyntaxError_ReportsLineAndColumn()
+    {
+        // Arrange: a flow sequence that is never closed
+        const string contents = "steps:\n  - command: print\n    inputs: [\n      text: a\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error names the file and a one-based position, and no stack trace is shown
+        Assert.Equal(1, exitCode);
+        Assert.Matches(@"Error: Workflow yaml-loader-workflow\.yaml invalid at Line: 5, Col: 1, Idx: \d+ - \S", output);
+    }
+
+    /// <summary>
+    ///     Test that a workflow nested beyond the fixed limit fails with a position instead of crashing
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_NestingBeyondLimit_ReportsPosition()
+    {
+        // Arrange: a sequence nested one level deeper than the limit of 64
+        var contents = "steps:\n  - command: print\n    inputs:\n      text:\n        - " +
+                       new string('[', 70) + new string(']', 70) + "\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: a positioned error that names the limit
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at Line: 5, Col: 70, ", output);
+        Assert.Contains("nesting depth of 64", output);
+    }
+
+    /// <summary>
+    ///     Test that aliases that expand beyond the fixed limit fail with a position
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_AliasExpansionBeyondLimit_ReportsPosition()
+    {
+        // Arrange: five levels of ten aliases each expand to more than 100,000 nodes
+        var contents = "a: &a [x, x, x, x, x, x, x, x, x, x]\n" +
+                       string.Concat(new[] { "b", "c", "d", "e" }.Zip(new[] { "a", "b", "c", "d" }, (name, previous) =>
+                           $"{name}: &{name} [{string.Join(", ", Enumerable.Repeat($"*{previous}", 10))}]\n")) +
+                       "steps: []\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: a positioned error that names the limit
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at Line: 5, ", output);
+        Assert.Contains("expand to more than 100000 nodes", output);
+    }
+
+    /// <summary>
+    ///     Test that an alias with no anchor before it is reported at the start of the workflow
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_UnknownAlias_ReportsStartOfWorkflow()
+    {
+        // Arrange: a step that is an alias of an anchor that is never defined
+        const string contents = "steps:\n  - *missing\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error is positioned at the start of the text
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at Line: 1, Col: 1, Idx: 0 - The anchor 'missing' does not exists", output);
+    }
+
+    /// <summary>
+    ///     Test that anchors and aliases reuse a value in a workflow
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_AnchorsAndAliases_ReuseValues()
+    {
+        // Arrange: a text value defined once and used twice, and a quoted and a block scalar
+        const string contents =
+            "steps:\n  - command: print\n    inputs:\n      text:\n        - &greeting hello\n        - *greeting\n" +
+            "        - \"quoted\"\n        - |\n          block\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: every line of text is printed
+        Assert.Equal(0, exitCode);
+        Assert.Contains("hello\nhello\nquoted\nblock".ReplaceLineEndings(), output.ReplaceLineEndings());
+    }
+
+    /// <summary>
     ///     Test that run-workflow command with missing parameter reports an error
     /// </summary>
     [Fact]

@@ -25,7 +25,7 @@ sections:
                   - SpdxTool-Commands-RunWorkflow-MalformedArgument
                   - SpdxTool-Commands-RunWorkflow-VerboseOutput
                   - SpdxTool-Commands-RunWorkflow-DisplayName
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - RunWorkflow_Run_ValidWorkflowFile_ExecutesWorkflow
                   - RunWorkflow_Run_WithDefaultParameters_UsesDefaults

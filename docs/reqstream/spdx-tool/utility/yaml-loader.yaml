@@ -1,0 +1,90 @@
+---
+sections:
+  - title: SpdxTool Requirements
+    sections:
+      - title: Utility Requirements
+        sections:
+          - title: YamlLoader Requirements
+            requirements:
+              - id: SpdxTool-Utility-YamlLoader
+                title: >-
+                  The YamlLoader unit shall load every document of a YAML text into a tree of scalar, sequence,
+                  and mapping nodes that keeps the raw text of each scalar, its tag, and the position of each
+                  node.
+                tags:
+                  - utility
+                  - workflow
+                justification: |
+                  Workflow steps read their inputs as the text the author wrote (a value such as yes, 010, or
+                  ~ must not be reinterpreted) and report a missing or invalid input at the position of its
+                  step. A tree of raw text with positions, built from the parsing events, gives every command
+                  the same schema-free access to its inputs without a predefined schema class.
+                tests:
+                  - YamlLoader_Load_MappingSequenceAndScalars_BuildsTree
+                  - YamlLoader_Load_ScalarSpellings_KeepRawText
+                  - YamlLoader_Load_MultipleDocuments_ReturnsOneRootPerDocument
+                  - YamlLoader_Load_EmptyStream_ReturnsNoDocuments
+                  - YamlLoader_Load_Nodes_KeepStartAndEndMarks
+                  - YamlNode_ToString_DescribesNodeInFlowStyle
+                  - YamlMappingNode_CollectionInitializer_AddsEntriesLookedUpByString
+
+              - id: SpdxTool-Utility-YamlLoader-Keys
+                title: >-
+                  The YamlLoader unit shall refuse a key repeated in one mapping, including a key given by an
+                  alias, shall resolve an alias to the node of an anchor defined earlier in its document, and
+                  shall refuse an alias that has no such anchor.
+                tags:
+                  - utility
+                  - workflow
+                justification: |
+                  A repeated key would silently hide an input of a step, so it must fail at the repeated key.
+                  SharpYaml reports an alias as an event that is not a node event, so an alias used as a key
+                  must still reach the check. Anchors belong to one document, and an alias can never refer to
+                  a node that contains it, so no cyclic tree is built.
+                tests:
+                  - YamlLoader_Load_DuplicateKey_ThrowsAtRepeatedKey
+                  - YamlLoader_Load_QuotedAndTaggedKeys_CompareByTagAndText
+                  - YamlLoader_Load_AliasKey_StillChecksDuplicateKey
+                  - YamlLoader_Load_SequenceKeyRepeated_ThrowsByContent
+                  - YamlLoader_Load_Alias_IsTheNodeOfItsAnchor
+                  - YamlLoader_Load_UnknownAlias_ThrowsAtStartOfText
+                  - YamlLoader_Load_AliasInsideItsOwnAnchor_Throws
+                  - YamlLoader_Load_MergeKey_IsOrdinaryKey
+
+              - id: SpdxTool-Utility-YamlLoader-Limits
+                title: >-
+                  The YamlLoader unit shall refuse, with a positioned YAML error, a text nested more than 64
+                  levels deep and a document whose aliases expand to more than 100,000 nodes.
+                tags:
+                  - utility
+                  - security
+                justification: |
+                  A text nested a hundred thousand levels deep overflows the stack of the process, which ends
+                  it and cannot be caught, and an alias bomb of a few hundred bytes expands to more than half a
+                  million nodes. Workflows may come from a URL or a NuGet package that the user does not
+                  control, so both must fail as an ordinary error with a position.
+                tests:
+                  - YamlLoader_Load_NestingLimit_LoadsToLimitAndRefusesDeeper
+                  - YamlLoader_Load_NestingOneHundredThousand_FailsWithoutStackOverflow
+                  - YamlLoader_Load_AliasExpansionBeyondLimit_Throws
+                  - YamlLoader_Load_AliasExpansionWithinLimit_Loads
+
+              - id: SpdxTool-Utility-YamlLoader-Errors
+                title: >-
+                  The YamlLoader unit shall report malformed YAML in any document, and a character outside the
+                  YAML character set, as a YAML error with a reason and a position, shall describe a position as
+                  one-based line, column, and character index, and shall reject a null text.
+                tags:
+                  - utility
+                  - workflow
+                justification: |
+                  The run-workflow command reports a defective workflow with the line and column of the
+                  problem and the reason, so the loader must expose both, count lines and columns from one as
+                  the diagnostics always have, and fail on a defect in a later document as it does in the
+                  first.
+                tests:
+                  - YamlLoader_Load_SyntaxError_ReportsReasonAndPosition
+                  - YamlLoader_Load_MalformedSecondDocument_Throws
+                  - YamlLoader_Load_ControlCharacter_ThrowsWithPosition
+                  - YamlLoader_Load_NullText_ThrowsArgumentNullException
+                  - YamlLoader_Reason_FailureWithoutReason_ReturnsMessage

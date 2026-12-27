@@ -39,7 +39,7 @@ diagram or the prose below. The model contains both systems: **SpdxTool**
 Program, Context, and HelpCommand units, and **SpdxToolTargets** (DemaConsulting.SpdxTool.Targets)
 with its TargetsSingle (`build/`) and TargetsMulti (`buildMultiTargeting/`) units. The runtime OTS
 packages (DemaConsulting.SpdxModel, DemaConsulting.NuGet.Caching, DemaConsulting.TestResults,
-DemaConsulting.HelpCards, and YamlDotNet) are modeled as parts of SpdxTool; the OTS tools that build,
+DemaConsulting.HelpCards, and SharpYaml) are modeled as parts of SpdxTool; the OTS tools that build,
 test, and document the program are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`,
 shown in `docs/design/ots.md`.
 
@@ -105,7 +105,9 @@ src/DemaConsulting.SpdxTool/
 ├── Utility/
 │   ├── TemporaryDirectory.cs       — disposable temporary workspace helper
 │   ├── PathHelpers.cs              — file path utility helpers
-│   └── Wildcard.cs                 — wildcard pattern matching
+│   ├── Wildcard.cs                 — wildcard pattern matching
+│   ├── YamlLoader.cs               — workflow YAML loading with fixed limits
+│   └── YamlNodes.cs                — scalar, sequence, and mapping node tree
 ├── Help/                           — built-in help cards, embedded in the assembly
 ├── Context.cs                      — execution context (output, logging)
 ├── HelpCommand.cs                  — built-in help command (HelpCards)

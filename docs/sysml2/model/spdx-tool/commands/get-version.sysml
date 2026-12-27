@@ -1,5 +1,6 @@
 package SpdxTool_GetVersion {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def GetVersion {
         doc /* Command that retrieves the version of a package matching search criteria. */
@@ -13,6 +14,7 @@ package SpdxTool_GetVersion {
         }
     }
 
-    // Reads its workflow step inputs through YamlDotNet
-    dependency GetVersion to OtsDependencies::YamlDotNet;
+    // Reads its workflow step inputs through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
+    dependency GetVersion to OtsDependencies::SharpYaml;
+    dependency GetVersion to YamlLoader;
 }

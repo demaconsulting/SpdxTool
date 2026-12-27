@@ -22,8 +22,8 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using DemaConsulting.SpdxTool.Utility;
+using SharpYaml;
 
 namespace DemaConsulting.SpdxTool.Commands;
 

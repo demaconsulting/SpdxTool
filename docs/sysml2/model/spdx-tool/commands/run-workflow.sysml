@@ -1,5 +1,6 @@
 package SpdxTool_RunWorkflow {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
     private import SpdxTool_PathHelpers::*;
 
     part def RunWorkflow {
@@ -14,8 +15,9 @@ package SpdxTool_RunWorkflow {
         }
     }
 
-    // Parses workflow files with YamlDotNet and fetches NuGet-hosted workflows through NuGet.Caching
-    dependency RunWorkflow to OtsDependencies::YamlDotNet;
+    // Parses workflow files with SharpYaml through YamlLoader and fetches NuGet-hosted workflows through NuGet.Caching
+    dependency RunWorkflow to OtsDependencies::SharpYaml;
+    dependency RunWorkflow to YamlLoader;
     dependency RunWorkflow to OtsDependencies::NuGetCaching;
 
     // Resolves NuGet-embedded workflow file paths through PathHelpers to block path traversal

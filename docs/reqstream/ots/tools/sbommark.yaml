@@ -17,7 +17,7 @@ sections:
               an SPDX 2.3 SBOM in the DemaConsulting.SpdxTool tool package and in the
               DemaConsulting.SpdxTool.Targets package, naming every shipped file under the component
               that brought it and listing the packages that the tool ships (SpdxModel, NuGet.Caching,
-              HelpCards, TestResults, YamlDotNet, and their dependencies), not only its direct
+              HelpCards, TestResults, SharpYaml, and their dependencies), not only its direct
               references. The DemaConsulting.SbomMark.Tool command 'sbommark' then verifies that the
               SBOMs still describe the files of each package and checks them against a conformance
               profile. It extracts the SBOMs as standalone files that the release attaches as assets,

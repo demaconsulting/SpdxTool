@@ -1,5 +1,6 @@
 package SpdxTool_UpdatePackage {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def UpdatePackage {
         doc /* Workflow-only command that updates metadata fields of an existing package in an SPDX document. */
@@ -13,7 +14,8 @@ package SpdxTool_UpdatePackage {
         }
     }
 
-    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
     dependency UpdatePackage to OtsDependencies::SpdxModel;
-    dependency UpdatePackage to OtsDependencies::YamlDotNet;
+    dependency UpdatePackage to OtsDependencies::SharpYaml;
+    dependency UpdatePackage to YamlLoader;
 }

@@ -20,8 +20,8 @@
 
 using DemaConsulting.SpdxTool;
 using DemaConsulting.SpdxTool.Commands;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using DemaConsulting.SpdxTool.Utility;
+using SharpYaml;
 
 namespace DemaConsulting.SpdxTool.Tests.Commands;
 

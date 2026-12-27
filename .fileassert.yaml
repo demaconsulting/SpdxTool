@@ -17,7 +17,7 @@ tests:
 
   # --- SBOMS EMBEDDED IN THE PACKAGES ---
   # SbomMark reads the restore graph of each packed project, so the SBOM of the tool lists the packages that the tool
-  # brings in (NuGet.Caching, SpdxModel, HelpCards, TestResults, YamlDotNet, and their dependencies), not only the
+  # brings in (NuGet.Caching, SpdxModel, HelpCards, TestResults, SharpYaml, and their dependencies), not only the
   # direct references. The Targets package ships only MSBuild targets, so its SBOM lists no shipped dependencies.
 
   - name: SbomMark_PackageSboms
@@ -36,7 +36,7 @@ tests:
                 - contains: "pkg:nuget/DemaConsulting.SpdxModel@"
                 - contains: "pkg:nuget/DemaConsulting.HelpCards@"
                 - contains: "pkg:nuget/DemaConsulting.TestResults@"
-                - contains: "pkg:nuget/YamlDotNet@"
+                - contains: "pkg:nuget/SharpYaml@"
             - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
               count: 1
               text:

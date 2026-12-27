@@ -1,5 +1,6 @@
 package SpdxTool_Diagram {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
     private import SpdxTool_PathHelpers::*;
 
     part def Diagram {
@@ -14,9 +15,10 @@ package SpdxTool_Diagram {
         }
     }
 
-    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
     dependency Diagram to OtsDependencies::SpdxModel;
-    dependency Diagram to OtsDependencies::YamlDotNet;
+    dependency Diagram to OtsDependencies::SharpYaml;
+    dependency Diagram to YamlLoader;
 
     // Creates the folder of the Mermaid file through PathHelpers before writing it
     dependency Diagram to PathHelpers;

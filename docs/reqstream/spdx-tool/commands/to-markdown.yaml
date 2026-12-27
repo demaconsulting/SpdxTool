@@ -95,7 +95,7 @@ sections:
                   Workflow YAML invocation is a primary usage pattern. Verifying it works
                   end-to-end ensures the command integrates correctly with the workflow engine.
                 children:
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - ToMarkdown_Run_InWorkflow_GeneratesMarkdown
 

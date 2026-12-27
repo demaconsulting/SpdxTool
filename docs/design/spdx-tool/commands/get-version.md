@@ -48,7 +48,8 @@ matches, multiple packages match, or the SPDX file cannot be loaded.
 
 - Command (abstract base class)
 - FindPackage (sibling command — ParseCriteria and FindPackageByCriteria static methods)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

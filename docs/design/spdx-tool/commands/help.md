@@ -63,7 +63,8 @@ missing.
 
 - Command (abstract base class)
 - CommandsRegistry (sibling registry — Commands dictionary lookup)
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

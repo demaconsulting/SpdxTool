@@ -1,5 +1,6 @@
 package SpdxTool_CommandsValidate {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def CommandsValidate {
         doc /* Command that validates an SPDX document for specification and optional NTIA minimum-elements compliance (the Commands/Validate class). */
@@ -13,7 +14,8 @@ package SpdxTool_CommandsValidate {
         }
     }
 
-    // Validates documents with the SpdxModel schema and NTIA checks and reads workflow steps through YamlDotNet
+    // Validates documents with the SpdxModel schema and NTIA checks and reads workflow steps through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
     dependency CommandsValidate to OtsDependencies::SpdxModel;
-    dependency CommandsValidate to OtsDependencies::YamlDotNet;
+    dependency CommandsValidate to OtsDependencies::SharpYaml;
+    dependency CommandsValidate to YamlLoader;
 }

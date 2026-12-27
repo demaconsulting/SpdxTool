@@ -99,7 +99,8 @@ PathHelpers.CreateParentDirectory.
 - SpdxHelpers (Spdx units)
 - PathHelpers (Utility units — creates the folder of the Markdown file)
 - System.Text.StringBuilder
-- YamlDotNet (YamlMappingNode, YamlException)
+- SharpYaml (YamlException)
+- YamlLoader (YamlMappingNode)
 
 #### Callers
 

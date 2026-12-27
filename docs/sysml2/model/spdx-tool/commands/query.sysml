@@ -1,5 +1,6 @@
 package SpdxTool_Query {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def Query {
         doc /* Command that runs an external program and extracts a value from its output with a regular expression. */
@@ -13,6 +14,7 @@ package SpdxTool_Query {
         }
     }
 
-    // Reads its workflow step inputs through YamlDotNet
-    dependency Query to OtsDependencies::YamlDotNet;
+    // Reads its workflow step inputs through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
+    dependency Query to OtsDependencies::SharpYaml;
+    dependency Query to YamlLoader;
 }

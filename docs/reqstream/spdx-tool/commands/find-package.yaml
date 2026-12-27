@@ -21,7 +21,7 @@ sections:
                   - SpdxTool-Commands-FindPackage-MultipleMatch
                   - SpdxTool-Commands-FindPackage-WildcardCriteria
                   - SpdxTool-OTS-SpdxModel-ObjectModel
-                  - SpdxTool-OTS-YamlDotNet
+                  - SpdxTool-OTS-SharpYaml
                 tests:
                   - FindPackage_Run_ByNameOnCommandLine_FindsPackage
                   - FindPackage_Run_ByName_FindsPackage

@@ -1,5 +1,6 @@
 package SpdxTool_FindPackage {
     private import SoftwareItemMetadata::*;
+    private import SpdxTool_YamlLoader::*;
 
     part def FindPackage {
         doc /* Command that finds the ID of a package matching wildcard search criteria. */
@@ -13,7 +14,8 @@ package SpdxTool_FindPackage {
         }
     }
 
-    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through YamlDotNet
+    // Edits SPDX documents through the SpdxModel object model and reads workflow steps through the YamlLoader node tree and reports a missing or invalid input as a SharpYaml YamlException
     dependency FindPackage to OtsDependencies::SpdxModel;
-    dependency FindPackage to OtsDependencies::YamlDotNet;
+    dependency FindPackage to OtsDependencies::SharpYaml;
+    dependency FindPackage to YamlLoader;
 }
