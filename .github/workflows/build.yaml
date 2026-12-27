@@ -149,7 +149,7 @@ jobs:
           JOB_ID="build-${OS_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
             --output "artifacts/versionmark-${JOB_ID}.json" -- \
-            dotnet git dotnet-sonarscanner versionmark
+            dotnet git dotnet-sonarscanner versionmark sbommark
           echo "✓ Tool versions captured"
 
       # === CAPTURE OTS SELF-VALIDATION RESULTS ===
@@ -162,6 +162,12 @@ jobs:
           dotnet versionmark
           --validate
           --results artifacts/versionmark-self-validation-${{ matrix.os }}.trx
+
+      - name: Run SbomMark self-validation
+        run: >
+          dotnet sbommark
+          --validate
+          --results artifacts/sbommark-self-validation-${{ matrix.os }}.trx
 
       # === BUILD AND TEST ===
       # This section builds and tests the project.
@@ -238,6 +244,46 @@ jobs:
           --configuration Release
           --property:PackageVersion="$VERSION"
 
+      # SbomMark embedded a CycloneDX 1.6 and an SPDX 2.3 SBOM in each package during 'dotnet pack'.
+      # 'verify' checks that they still describe every file of the package, and 'check' evaluates
+      # them against the NTIA 2021 minimum elements; either fails the build on a finding.
+      - name: Verify and check package SBOMs with SbomMark
+        shell: bash
+        run: |
+          for package in src/DemaConsulting.SpdxTool/bin/Release/*.nupkg src/DemaConsulting.SpdxTool.Targets/bin/Release/*.nupkg; do
+            dotnet sbommark verify "$package"
+            dotnet sbommark check "$package" --profile ntia-2021
+          done
+
+      # Informational: BSI TR-03183-2 status of the package SBOMs; never fails the job.
+      - name: Report BSI TR-03183-2 status of package SBOMs with SbomMark
+        shell: bash
+        continue-on-error: true
+        run: |
+          for package in src/DemaConsulting.SpdxTool/bin/Release/*.nupkg src/DemaConsulting.SpdxTool.Targets/bin/Release/*.nupkg; do
+            dotnet sbommark check "$package" --profile bsi-tr-03183-2 || true
+          done
+
+      # 'extract' writes the embedded SBOMs next to each package as standalone files that carry the SHA-512 of
+      # the package (<package>.<version>.cdx.json and .spdx.json); they are uploaded with the packages, so the
+      # release attaches them as assets.
+      - name: Extract package SBOMs with SbomMark
+        shell: bash
+        run: |
+          for project in DemaConsulting.SpdxTool DemaConsulting.SpdxTool.Targets; do
+            for package in src/${project}/bin/Release/*.nupkg; do
+              dotnet sbommark extract "$package" --output "src/${project}/bin/Release"
+            done
+          done
+
+      # FileAssert asserts that each package carries both SBOM formats and that the extraction wrote exactly
+      # one standalone SBOM of each format, named after the package (OTS evidence for SbomMark).
+      - name: Assert package SBOMs with FileAssert
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sbommark-${{ matrix.os }}.trx
+          sbommark
+
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
       # Downstream projects: Add any additional artifact uploads here.
@@ -248,13 +294,17 @@ jobs:
           name: artifacts-build-${{ matrix.os }}
           path: artifacts/
 
-      - name: Copy packages to flat directory
+      - name: Copy packages and SBOMs to flat directory
         shell: bash
         run: |
           mkdir -p packages
           cp src/DemaConsulting.SpdxTool/bin/Release/*.nupkg packages/
           cp src/DemaConsulting.SpdxTool/bin/Release/*.snupkg packages/
+          cp src/DemaConsulting.SpdxTool/bin/Release/*.cdx.json packages/
+          cp src/DemaConsulting.SpdxTool/bin/Release/*.spdx.json packages/
           cp src/DemaConsulting.SpdxTool.Targets/bin/Release/*.nupkg packages/
+          cp src/DemaConsulting.SpdxTool.Targets/bin/Release/*.cdx.json packages/
+          cp src/DemaConsulting.SpdxTool.Targets/bin/Release/*.spdx.json packages/
 
       - name: Upload packages
         uses: actions/upload-artifact@v7
@@ -610,7 +660,7 @@ jobs:
           dotnet versionmark --capture --job-id "build-docs" \
             --output "artifacts/versionmark-build-docs.json" -- \
             dotnet git printmark sarifmark sonarmark reqstream \
-            buildmark versionmark reviewmark fileassert canvasnet textlint sysml2tools
+            buildmark versionmark reviewmark fileassert canvasnet textlint sysml2tools sbommark
           echo "✓ Tool versions captured"
 
       # === PREPARE DOCUMENT OUTPUT ===
@@ -679,6 +729,38 @@ jobs:
         run: |
           echo "=== Build Notes Report ==="
           cat docs/build_notes/generated/build_notes.md
+
+      # SbomMark reports the SBOMs embedded in this run's packages: the ubuntu build, which release.yaml publishes.
+      - name: Download packages for SBOM reports
+        uses: actions/download-artifact@v8
+        with:
+          name: packages-ubuntu-latest
+          path: sbom-packages
+
+      - name: Generate SBOM Reports with SbomMark
+        shell: bash
+        run: |
+          shopt -s nullglob
+          tool=(sbom-packages/DemaConsulting.SpdxTool.[0-9]*.nupkg)
+          targets=(sbom-packages/DemaConsulting.SpdxTool.Targets.[0-9]*.nupkg)
+          if [ "${#tool[@]}" -ne 1 ] || [ "${#targets[@]}" -ne 1 ]; then
+            echo "Expected exactly one tool package and one Targets package"; exit 1
+          fi
+          dotnet sbommark report "${tool[0]}" \
+            --depth 1 --dependencies all --group license --build-dependencies \
+            --output docs/build_notes/generated/sbom.md
+          dotnet sbommark report "${targets[0]}" \
+            --depth 1 --dependencies all --group license --build-dependencies \
+            --title "Dependency Report: DemaConsulting.SpdxTool.Targets" \
+            --output docs/build_notes/generated/sbom-targets.md
+
+      - name: Display SBOM Reports
+        shell: bash
+        run: |
+          echo "=== SBOM Report: DemaConsulting.SpdxTool ==="
+          cat docs/build_notes/generated/sbom.md
+          echo "=== SBOM Report: DemaConsulting.SpdxTool.Targets ==="
+          cat docs/build_notes/generated/sbom-targets.md
 
       - name: Publish Tool Versions
         shell: bash

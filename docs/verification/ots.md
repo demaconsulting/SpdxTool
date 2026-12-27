@@ -20,7 +20,7 @@ the unit requirements that rely on it.
 **OTS tools** never ship and are verified by the evidence they produce in CI:
 
 - **Self-validation**: BuildMark, CanvasNet, FileAssert, LintMark, ReqStream, ReviewMark,
-  SarifMark, SonarMark, SysML2Tools, TextLint, VersionMark, and YamlLint run their built-in test
+  SarifMark, SbomMark, SonarMark, SysML2Tools, TextLint, VersionMark, and YamlLint run their built-in test
   suites (`--validate --results`) in the CI job that uses them, and their TRX results are linked to
   the OTS requirements.
 - **Document output validation**: FileAssert asserts that each PDF produced by PrintMark exists,
@@ -28,8 +28,11 @@ the unit requirements that rely on it.
   every design view to SVG.
 - **Analysis submission**: SonarScanner has no self-validation; FileAssert checks after its `end`
   step that it recorded the analysis task it submitted to SonarCloud.
-- **SBOM generation**: Microsoft.Sbom.Targets has no self-validation; the Targets tests pack
-  fixture projects that use it and assert that each packed `.nupkg` contains the SBOM manifest.
+- **SBOM generation**: SbomMark runs its self-validation in the build job and, after `dotnet pack`, verifies and
+  checks the SBOMs of each package; FileAssert asserts that each package carries both SBOMs and that the extraction
+  wrote one standalone SBOM of each format per package, and that the Build Notes reports list the build-time
+  components. Microsoft.Sbom.Targets has no self-validation; the Targets tests pack fixture projects that use it and
+  assert that each packed `.nupkg` contains the SBOM manifest.
 - **Test execution**: xUnit is verified through the passing tests it executes; if xUnit were
   non-functional, those tests could not pass.
 

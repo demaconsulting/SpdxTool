@@ -80,6 +80,7 @@ parts:
       - ots/tools/reviewmark.md
       - ots/tools/sarifmark.md
       - ots/tools/sbom-targets.md
+      - ots/tools/sbommark.md
       - ots/tools/sonarmark.md
       - ots/tools/sonarscanner.md
       - ots/tools/sysml2tools.md

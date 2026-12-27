@@ -14,6 +14,7 @@ package OtsTools {
         part reqStream : ReqStream;
         part reviewMark : ReviewMark;
         part sarifMark : SarifMark;
+        part sbomMark : SbomMark;
         part sbomTargets : SbomTargets;
         part sonarMark : SonarMark;
         part sonarScanner : SonarScanner;
@@ -154,8 +155,18 @@ package OtsTools {
         }
     }
 
+    part def SbomMark {
+        doc /* OTS tool: DemaConsulting.SbomMark.MSBuild and DemaConsulting.SbomMark.Tool, package SBOM generation and checking tool. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/tools/sbommark.md");
+            verificationFiles = ("docs/verification/ots/tools/sbommark.md");
+            requirementFiles = ("docs/reqstream/ots/tools/sbommark.yaml");
+        }
+    }
+
     part def SbomTargets {
-        doc /* OTS tool: Microsoft.Sbom.Targets, private build-time package that generates the SBOM of each published package during dotnet pack. */
+        doc /* OTS tool: Microsoft.Sbom.Targets, private build-time package that generates the SBOM of the Targets test fixture packages during dotnet pack. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/tools/sbom-targets.md");

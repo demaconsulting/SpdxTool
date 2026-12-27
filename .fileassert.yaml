@@ -1,7 +1,11 @@
 ---
 # FileAssert document validation tests for SpdxTool.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
-# Tags: sonarscanner, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+# Tags: sonarscanner, sbommark, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+#
+# NOTE: the sbommark tests run in the build job after 'dotnet pack' and 'sbommark extract' and provide the OTS
+# evidence that SbomMark embedded the CycloneDX and SPDX SBOMs in each package and extracted them as standalone files
+# (the SbomMark self-validation covers the rest of its functionality). The Build Notes assertion covers its report.
 #
 # NOTE: build-notes through user-guide tests provide OTS evidence for PrintMark
 # and run before ReqStream. The requirements tests (Requirements and Trace Matrix) run in the
@@ -10,6 +14,92 @@
 # run validates the final documents.
 
 tests:
+
+  # --- SBOMS EMBEDDED IN THE PACKAGES ---
+  # SbomMark reads the restore graph of each packed project, so the SBOM of the tool lists the packages that the tool
+  # brings in (NuGet.Caching, SpdxModel, HelpCards, TestResults, YamlDotNet, and their dependencies), not only the
+  # direct references. The Targets package ships only MSBuild targets, so its SBOM lists no shipped dependencies.
+
+  - name: SbomMark_PackageSboms
+    description: "SbomMark embedded a CycloneDX 1.6 and an SPDX 2.3 SBOM in the tool package and in the Targets package"
+    tags: [sbommark]
+    files:
+      - pattern: "src/DemaConsulting.SpdxTool/bin/Release/DemaConsulting.SpdxTool.*.nupkg"
+        count: 1
+        zip:
+          files:
+            - pattern: "_manifest/cyclonedx_1.6/manifest.cdx.json"
+              count: 1
+              text:
+                - contains: "CycloneDX"
+                - contains: "pkg:nuget/DemaConsulting.NuGet.Caching@"
+                - contains: "pkg:nuget/DemaConsulting.SpdxModel@"
+                - contains: "pkg:nuget/DemaConsulting.HelpCards@"
+                - contains: "pkg:nuget/DemaConsulting.TestResults@"
+                - contains: "pkg:nuget/YamlDotNet@"
+            - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
+              count: 1
+              text:
+                - contains: "SPDX-2.3"
+      - pattern: "src/DemaConsulting.SpdxTool.Targets/bin/Release/DemaConsulting.SpdxTool.Targets.*.nupkg"
+        count: 1
+        zip:
+          files:
+            - pattern: "_manifest/cyclonedx_1.6/manifest.cdx.json"
+              count: 1
+              text:
+                - contains: "CycloneDX"
+                - contains: "pkg:nuget/demaconsulting.spdxtool.targets@"
+            - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
+              count: 1
+              text:
+                - contains: "SPDX-2.3"
+
+  - name: SbomMark_ExtractedSboms
+    description: "SbomMark extracted one standalone CycloneDX and one SPDX SBOM named after each package"
+    tags: [sbommark]
+    files:
+      - pattern: "src/DemaConsulting.SpdxTool/bin/Release/DemaConsulting.SpdxTool.*.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/demaconsulting.spdxtool@"
+      - pattern: "src/DemaConsulting.SpdxTool/bin/Release/DemaConsulting.SpdxTool.*.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "DemaConsulting.SpdxTool"
+      - pattern: "src/DemaConsulting.SpdxTool.Targets/bin/Release/DemaConsulting.SpdxTool.Targets.*.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/demaconsulting.spdxtool.targets@"
+      - pattern: "src/DemaConsulting.SpdxTool.Targets/bin/Release/DemaConsulting.SpdxTool.Targets.*.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "DemaConsulting.SpdxTool.Targets"
+
+  # --- SBOM DEPENDENCY REPORTS ---
+  # The Build Notes include the SbomMark dependency report of each released package, with its build-time components.
+
+  - name: SbomMark_ReportBuildDependencies
+    description: "The SbomMark dependency reports list the shipped and the build-time components of the packages"
+    tags: [build-notes]
+    files:
+      - pattern: "docs/build_notes/generated/sbom.md"
+        count: 1
+        text:
+          - contains: "Dependency Report"
+          - contains: "Shipped Components"
+          - contains: "Build-Time and Development Dependencies"
+          - contains: "Microsoft.SourceLink.GitHub"
+      - pattern: "docs/build_notes/generated/sbom-targets.md"
+        count: 1
+        text:
+          - contains: "Dependency Report"
+          - contains: "Build-Time and Development Dependencies"
+          - contains: "DemaConsulting.SbomMark.MSBuild"
 
   # --- SONARSCANNER ANALYSIS ---
 
@@ -42,6 +132,8 @@ tests:
             min: 1
           text:
             - contains: "Build Notes"
+            - contains: "Dependency Report"
+            - contains: "Shipped Components"
 
   # --- CODE QUALITY ---
 
