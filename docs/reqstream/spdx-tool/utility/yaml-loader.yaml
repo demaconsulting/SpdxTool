@@ -8,9 +8,8 @@ sections:
             requirements:
               - id: SpdxTool-Utility-YamlLoader
                 title: >-
-                  The YamlLoader unit shall load every document of a YAML text into a tree of scalar, sequence,
-                  and mapping nodes that keeps the raw text of each scalar, its tag, and the position of each
-                  node.
+                  The YamlLoader unit shall load the document of a YAML text into a tree of scalar, sequence, and
+                  mapping nodes that keeps the raw text of each scalar, its tag, and the position of each node.
                 tags:
                   - utility
                   - workflow
@@ -22,8 +21,8 @@ sections:
                 tests:
                   - YamlLoader_Load_MappingSequenceAndScalars_BuildsTree
                   - YamlLoader_Load_ScalarSpellings_KeepRawText
-                  - YamlLoader_Load_MultipleDocuments_ReturnsOneRootPerDocument
-                  - YamlLoader_Load_EmptyStream_ReturnsNoDocuments
+                  - YamlLoader_Load_DocumentMarkers_AreOneDocument
+                  - YamlLoader_Load_EmptyStream_ReturnsNull
                   - YamlLoader_Load_Nodes_KeepStartAndEndMarks
                   - YamlNode_ToString_DescribesNodeInFlowStyle
                   - YamlMappingNode_CollectionInitializer_AddsEntriesLookedUpByString
@@ -31,13 +30,15 @@ sections:
               - id: SpdxTool-Utility-YamlLoader-Keys
                 title: >-
                   The YamlLoader unit shall refuse a key repeated in one mapping, including a key given by an
-                  alias, shall resolve an alias to the node of an anchor defined earlier in its document, and
-                  shall refuse an alias that has no such anchor.
+                  alias, and a merge key (<<), shall resolve an alias to the node of an anchor defined earlier in
+                  its document, and shall refuse an alias that has no such anchor.
                 tags:
                   - utility
                   - workflow
                 justification: |
                   A repeated key would silently hide an input of a step, so it must fail at the repeated key.
+                  A merge key is not expanded by the tool and would otherwise be ignored without notice, so it
+                  must fail at the key.
                   SharpYaml reports an alias as an event that is not a node event, so an alias used as a key
                   must still reach the check. Anchors belong to one document, and an alias can never refer to
                   a node that contains it, so no cyclic tree is built.
@@ -49,7 +50,8 @@ sections:
                   - YamlLoader_Load_Alias_IsTheNodeOfItsAnchor
                   - YamlLoader_Load_UnknownAlias_ThrowsAtStartOfText
                   - YamlLoader_Load_AliasInsideItsOwnAnchor_Throws
-                  - YamlLoader_Load_MergeKey_IsOrdinaryKey
+                  - YamlLoader_Load_MergeKey_ThrowsAtKey
+                  - RunWorkflow_Run_MergeKey_ReportsPosition
 
               - id: SpdxTool-Utility-YamlLoader-Limits
                 title: >-
@@ -71,20 +73,52 @@ sections:
 
               - id: SpdxTool-Utility-YamlLoader-Errors
                 title: >-
-                  The YamlLoader unit shall report malformed YAML in any document, and a character outside the
-                  YAML character set, as a YAML error with a reason and a position, shall describe a position as
+                  The YamlLoader unit shall report malformed YAML, and a character outside the YAML character set, as a YAML error with a reason and a position, shall describe a position as
                   one-based line, column, and character index, and shall reject a null text.
                 tags:
                   - utility
                   - workflow
                 justification: |
                   The run-workflow command reports a defective workflow with the line and column of the
-                  problem and the reason, so the loader must expose both, count lines and columns from one as
-                  the diagnostics always have, and fail on a defect in a later document as it does in the
-                  first.
+                  problem and the reason, so the loader must expose both and count lines and columns from one as
+                  the diagnostics always have.
                 tests:
                   - YamlLoader_Load_SyntaxError_ReportsReasonAndPosition
-                  - YamlLoader_Load_MalformedSecondDocument_Throws
                   - YamlLoader_Load_ControlCharacter_ThrowsWithPosition
                   - YamlLoader_Load_NullText_ThrowsArgumentNullException
                   - YamlLoader_Reason_FailureWithoutReason_ReturnsMessage
+
+              - id: SpdxTool-Utility-YamlLoader-SingleDocument
+                title: >-
+                  The YamlLoader unit shall refuse a YAML text that holds a second document, at the place where
+                  the second document starts.
+                tags:
+                  - utility
+                  - workflow
+                justification: |
+                  A workflow is exactly one document, and the tool reads strict YAML 1.2. A second document
+                  would otherwise be read and silently ignored, so a misplaced `---` could hide part of a
+                  workflow. The error is at the start of the second document, before its content is read.
+                tests:
+                  - YamlLoader_Load_SecondDocument_ThrowsAtItsStart
+                  - YamlLoader_Load_DocumentMarkers_AreOneDocument
+                  - RunWorkflow_Run_SecondDocument_ReportsErrorAtItsStart
+
+              - id: SpdxTool-Utility-YamlLoader-Tags
+                title: >-
+                  The YamlLoader unit shall refuse a YAML tag outside the Core schema, and a Core tag that does
+                  not match the value it is written on.
+                tags:
+                  - utility
+                  - workflow
+                justification: |
+                  The tool reads strict YAML 1.2 with the Core schema, and a tag never converts a value. A tag
+                  such as `!!int` on plain text, or a tag that the Core schema does not define (`!!timestamp`,
+                  `!foo`), would otherwise be accepted and its raw text used. The error names the tag and is at
+                  the tagged node.
+                tests:
+                  - YamlLoader_Load_TagOutsideCoreSchema_ThrowsAtNode
+                  - YamlLoader_Load_CoreTagNotMatchingValue_ThrowsAtValue
+                  - YamlLoader_Load_CoreTagMatchingValue_KeepsWrittenText
+                  - YamlLoader_Load_CoreTagsOnCollectionsAndKeys_AreAccepted
+                  - RunWorkflow_Run_BadTag_ReportsPosition

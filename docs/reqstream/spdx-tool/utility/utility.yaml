@@ -30,6 +30,8 @@ sections:
               - SpdxTool-Utility-YamlLoader-Keys
               - SpdxTool-Utility-YamlLoader-Limits
               - SpdxTool-Utility-YamlLoader-Errors
+              - SpdxTool-Utility-YamlLoader-SingleDocument
+              - SpdxTool-Utility-YamlLoader-Tags
             tests:
               - TemporaryDirectory_Constructor_CreatesDirectory
               - PathHelpers_SafePathCombine_ValidPaths_CombinesCorrectly

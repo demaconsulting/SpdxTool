@@ -82,6 +82,11 @@ alias without an anchor defined earlier fails. This scenario is tested by
 `YamlLoader_Load_DuplicateKey_ThrowsAtRepeatedKey`, `YamlLoader_Load_AliasKey_StillChecksDuplicateKey`, and
 `YamlLoader_Load_UnknownAlias_ThrowsAtStartOfText`.
 
+**YamlLoaderStrictYaml**: a second document, a merge key, a tag outside the Core schema, and a Core tag that does not
+match its value fail at the place of the problem. This scenario is tested by
+`YamlLoader_Load_SecondDocument_ThrowsAtItsStart`, `YamlLoader_Load_MergeKey_ThrowsAtKey`,
+`YamlLoader_Load_TagOutsideCoreSchema_ThrowsAtNode`, and `YamlLoader_Load_CoreTagNotMatchingValue_ThrowsAtValue`.
+
 **YamlLoaderLimits**: a text nested beyond 64 levels or with aliases that expand beyond 100,000 nodes fails with a
 position. This scenario is tested by `YamlLoader_Load_NestingLimit_LoadsToLimitAndRefusesDeeper` and
 `YamlLoader_Load_AliasExpansionBeyondLimit_Throws`.

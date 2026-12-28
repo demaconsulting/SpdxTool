@@ -15,9 +15,10 @@ system access is required because the loader is a pure in-process helper.
 
 #### Acceptance Criteria
 
-Verification is acceptable when every document is loaded with the raw text of its scalars, a repeated key or an
-alias without an anchor fails with a position, a text beyond the nesting or alias limit fails cleanly, and a defect
-in any document is reported with a reason and a position.
+Verification is acceptable when the document is loaded with the raw text of its scalars, a second document, a merge
+key, a tag outside the Core schema, a Core tag that does not match its value, a repeated key, or an alias without an
+anchor fails with a position, a text beyond the nesting or alias limit fails cleanly, and a defect is reported with
+a reason and a position.
 
 #### Test Scenarios
 
@@ -25,10 +26,21 @@ in any document is reported with a reason and a position.
 keeps its spelling (`~`, `null`, `yes`, `010`, `1.10`, quoted and block scalars). This scenario is tested by
 `YamlLoader_Load_MappingSequenceAndScalars_BuildsTree` and `YamlLoader_Load_ScalarSpellings_KeepRawText`.
 
-**Documents**: every document of a stream is loaded in order, a document with only a marker is an empty scalar, an empty
-or comment-only text has no document, and a defect in a later document fails the load. This scenario is tested by
-`YamlLoader_Load_MultipleDocuments_ReturnsOneRootPerDocument`, `YamlLoader_Load_EmptyStream_ReturnsNoDocuments`, and
-`YamlLoader_Load_MalformedSecondDocument_Throws`.
+**Document**: a document with explicit start and end markers is one document, and an empty or comment-only text has
+no document. This scenario is tested by `YamlLoader_Load_DocumentMarkers_AreOneDocument` and
+`YamlLoader_Load_EmptyStream_ReturnsNull`.
+
+**Second Document**: a second document, whether valid, empty, malformed, or aliasing an anchor of the first, is an error
+at the place where it starts, with the reason `Expected 'StreamEnd', got 'DocumentStart'`, and no step of the first
+document runs. This scenario is tested by `YamlLoader_Load_SecondDocument_ThrowsAtItsStart` and
+`RunWorkflow_Run_SecondDocument_ReportsErrorAtItsStart`.
+
+**Tags**: a tag outside the Core schema (`!foo`, `!!timestamp`, `!!binary`, `!!set`, `!!pairs`) is an error that
+names the tag, a Core tag on a value that is not of that type (`!!int abc`, `!!bool yes`, `!!int 1_000`,
+`!!null x`, `!!seq` on a mapping, and so on) is an error at the value, and a Core tag that fits its value is
+accepted with the text kept as written. This scenario is tested by `YamlLoader_Load_TagOutsideCoreSchema_ThrowsAtNode`,
+`YamlLoader_Load_CoreTagNotMatchingValue_ThrowsAtValue`, `YamlLoader_Load_CoreTagMatchingValue_KeepsWrittenText`,
+`YamlLoader_Load_CoreTagsOnCollectionsAndKeys_AreAccepted`, and `RunWorkflow_Run_BadTag_ReportsPosition`.
 
 **Marks and Description**: nodes keep the zero-based start and end marks, a position is described one-based with the
 character index, and the nodes describe themselves in flow style. This scenario is tested by
@@ -42,10 +54,11 @@ content. This scenario is tested by `YamlLoader_Load_DuplicateKey_ThrowsAtRepeat
 `YamlLoader_Load_SequenceKeyRepeated_ThrowsByContent`.
 
 **Anchors and Aliases**: an alias is the node of its anchor, a redefined anchor is replaced, an alias without an
-anchor defined earlier in its document (unknown, forward, of another document, or inside its own anchor) fails at
-the start of the text, and a merge key is an ordinary key. This scenario is tested by
+anchor defined earlier in its document (unknown, forward, or inside its own anchor) fails at the start of the text, and
+a merge key is an error at the key, while a quoted `'<<'` key is only text. This scenario is tested by
 `YamlLoader_Load_Alias_IsTheNodeOfItsAnchor`, `YamlLoader_Load_UnknownAlias_ThrowsAtStartOfText`,
-`YamlLoader_Load_AliasInsideItsOwnAnchor_Throws`, and `YamlLoader_Load_MergeKey_IsOrdinaryKey`.
+`YamlLoader_Load_AliasInsideItsOwnAnchor_Throws`, `YamlLoader_Load_MergeKey_ThrowsAtKey`, and
+`RunWorkflow_Run_MergeKey_ReportsPosition`.
 
 **Nesting Limit**: 64 nested sequences load, 65 fail with a reason that names the depth and a position, and 100,000
 levels fail without a stack overflow. This scenario is tested by

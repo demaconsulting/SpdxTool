@@ -252,6 +252,60 @@ public partial class RunWorkflowTests
     }
 
     /// <summary>
+    ///     Test that a second document is an error at its start, and that no step of the first document runs
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_SecondDocument_ReportsErrorAtItsStart()
+    {
+        // Arrange: a valid workflow followed by a second document
+        const string contents = "steps:\n  - command: print\n    inputs:\n      text:\n        - ran\n---\nsteps: []\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error is at the second document, and the first did not run
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at Line: 6, Col: 1, Idx: 64 - Expected 'StreamEnd', got 'DocumentStart'", output);
+        Assert.DoesNotContain("ran", output);
+    }
+
+    /// <summary>
+    ///     Test that a tag outside the Core schema, or a Core tag that does not match its value, is an error
+    /// </summary>
+    [Theory]
+    [InlineData("!foo print", "Line: 2, Col: 14, Idx: 20 - Encountered an unresolved tag '!foo'")]
+    [InlineData("!!int print", "Line: 2, Col: 14, Idx: 20 - The tag 'tag:yaml.org,2002:int' does not match the value")]
+    public void RunWorkflow_Run_BadTag_ReportsPosition(string command, string expected)
+    {
+        // Arrange: a step whose command carries a tag
+        var contents = $"steps:\n  - command: {command}\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error names the tag and its position
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at " + expected, output);
+    }
+
+    /// <summary>
+    ///     Test that a merge key is an error and is never ignored
+    /// </summary>
+    [Fact]
+    public void RunWorkflow_Run_MergeKey_ReportsPosition()
+    {
+        // Arrange: a step that merges an anchored mapping
+        const string contents = "x: &b {k: v}\nsteps:\n  - <<: *b\n    command: print\n";
+
+        // Act: run the workflow
+        var exitCode = RunWorkflowText(contents, out var output);
+
+        // Assert: the error is at the merge key
+        Assert.Equal(1, exitCode);
+        Assert.Contains("invalid at Line: 3, Col: 5, Idx: 24 - Merge keys (<<) are not supported", output);
+    }
+
+    /// <summary>
     ///     Test that a syntax error is reported with its one-based line and column
     /// </summary>
     [Fact]

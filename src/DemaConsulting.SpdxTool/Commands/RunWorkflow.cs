@@ -441,8 +441,7 @@ public sealed class RunWorkflow : Command
         {
             // Load the document
             using var input = new StreamReader(new MemoryStream(bytes));
-            var documents = YamlLoader.Load(input.ReadToEnd());
-            var root = documents[0] as YamlMappingNode ??
+            var root = YamlLoader.Load(input.ReadToEnd()) as YamlMappingNode ??
                        throw new CommandErrorException(
                            $"Workflow {source} missing root mapping node");
 

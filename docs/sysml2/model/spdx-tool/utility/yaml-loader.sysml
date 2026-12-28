@@ -2,7 +2,7 @@ package SpdxTool_YamlLoader {
     private import SoftwareItemMetadata::*;
 
     part def YamlLoader {
-        doc /* Loads every document of a workflow YAML text into a tree of scalar, sequence and mapping nodes within fixed nesting and alias limits. */
+        doc /* Loads the single document of a workflow YAML text, read as strict YAML 1.2 with the Core schema, into a tree of scalar, sequence and mapping nodes within fixed nesting and alias limits. */
 
         metadata info : SoftwareInfo {
             sourceFiles = ("src/DemaConsulting.SpdxTool/Utility/YamlLoader.cs", "src/DemaConsulting.SpdxTool/Utility/YamlNodes.cs");
