@@ -59,15 +59,16 @@ evaluation timeout to guard against catastrophic backtracking.
 - *Constraints*: Matching is always case-insensitive; the regex evaluation timeout is fixed at
   100 milliseconds.
 
-**YamlLoader.Load**: Loads every document of a YAML text into a tree of `YamlScalarNode`,
+**YamlLoader.Load**: Loads the document of a YAML text into a tree of `YamlScalarNode`,
 `YamlSequenceNode`, and `YamlMappingNode` objects built from the parsing events of SharpYaml.
 
 - *Type*: Static method (internal) and the public node types of `YamlNodes.cs`, which the public
   `Command` contract takes.
 - *Role*: Provider.
-- *Contract*: Returns the root node of each document in order, with the raw text of every scalar and
+- *Contract*: Returns the root node of the document, with the raw text of every scalar and
   the zero-based start and end marks of every node; an alias is the node of its anchor. Throws a
-  SharpYaml `YamlException` with a position for malformed text, for a key repeated in a mapping, for
+  SharpYaml `YamlException` with a position for malformed text, for a second document, for a tag outside the YAML
+  Core schema or a Core tag that does not match its value, for a key repeated in a mapping, for a merge key, for
   an alias without an anchor defined earlier in its document, for nesting beyond 64 levels, and for
   aliases that expand beyond 100,000 nodes.
 - *Constraints*: Both limits are fixed constants. The text is parsed as a string, never a stream.
@@ -93,4 +94,6 @@ YamlLoader.Load is invoked by RunWorkflow for every workflow file, URL, or NuGet
 the parsing events of SharpYaml forward and builds its own nodes, so that a step reads its inputs as
 the text the author wrote and a problem is reported at a position. The recursion is bounded by the
 nesting limit given to the parser, and the aliases of a document are counted against the expansion
-limit as the tree is built.
+limit as the tree is built. The text is read as strict YAML 1.2 with the Core schema: a second document, a merge
+key, a tag outside the Core schema, and a Core tag that does not match its value are refused with a position, so
+nothing in a workflow is ignored or converted without notice.

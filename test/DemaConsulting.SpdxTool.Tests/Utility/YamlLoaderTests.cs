@@ -43,10 +43,10 @@ public class YamlLoaderTests
         const string text = "name: tool\ninputs:\n  file: a.json\nitems:\n  - one\n  - two\n";
 
         // Act: load the text
-        var documents = YamlLoader.Load(text);
+        var document = YamlLoader.Load(text);
 
-        // Assert: one document whose root is a mapping that holds each node type in order
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(documents));
+        // Assert: the root is a mapping that holds each node type in order
+        var root = Assert.IsType<YamlMappingNode>(document);
         var inputs = Assert.IsType<YamlMappingNode>(root.Children["inputs"]);
         var items = Assert.IsType<YamlSequenceNode>(root.Children["items"]);
         Assert.Multiple(
@@ -66,7 +66,7 @@ public class YamlLoaderTests
         const string text = "a: ~\nb: null\nc:\nd: yes\ne: 010\nf: 1.10\ng: \"q\"\nh: 'r'\ni: |\n  l1\n  l2\n";
 
         // Act: load the text
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(YamlLoader.Load(text)));
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load(text));
         string Value(string key) => root.Children[key].ToString();
 
         // Assert: the text is exactly what was written
@@ -83,48 +83,144 @@ public class YamlLoaderTests
     }
 
     /// <summary>
-    ///     Test that every document of a stream is loaded, in order
+    ///     Test that a second document is an error at the place where it starts, whatever it holds
     /// </summary>
-    [Fact]
-    public void YamlLoader_Load_MultipleDocuments_ReturnsOneRootPerDocument()
+    [Theory]
+    [InlineData("a: 1\n---\nb: 2\n", 1, 0, 5)]
+    [InlineData("a: 1\n...\n---\nb: 2\n", 2, 0, 9)]
+    [InlineData("a: 1\n---\n", 1, 0, 5)]
+    [InlineData("---\na: 1\n---\n[unclosed\n", 2, 0, 9)]
+    [InlineData("a: &x 1\n---\nb: *x\n", 1, 0, 8)]
+    public void YamlLoader_Load_SecondDocument_ThrowsAtItsStart(string text, int line, int column, int index)
     {
-        // Arrange: two documents, the second with a marker only
-        const string text = "a: 1\n---\nb: 2\n---\n";
+        // Act: load text that holds a second document: valid, empty, malformed, or aliasing the first
+        var failure = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load(text));
 
-        // Act: load the text
-        var documents = YamlLoader.Load(text);
-
-        // Assert: three roots, in order, the last an empty scalar
+        // Assert: the error is at the start of the second document, before its content is read
         Assert.Multiple(
-            () => Assert.Equal(3, documents.Count),
-            () => Assert.Equal("a", Assert.IsType<YamlMappingNode>(documents[0]).Children.Keys.Single().ToString()),
-            () => Assert.Equal("b", Assert.IsType<YamlMappingNode>(documents[1]).Children.Keys.Single().ToString()),
-            () => Assert.Equal(string.Empty, Assert.IsType<YamlScalarNode>(documents[2]).Value));
+            () => Assert.Equal("Expected 'StreamEnd', got 'DocumentStart'", failure.Reason),
+            () => Assert.Equal(line, failure.Start.Line),
+            () => Assert.Equal(column, failure.Start.Column),
+            () => Assert.Equal(index, failure.Start.Index));
     }
 
     /// <summary>
-    ///     Test that a defect in a later document fails the load
+    ///     Test that explicit document markers around one document are still one document
     /// </summary>
     [Fact]
-    public void YamlLoader_Load_MalformedSecondDocument_Throws()
+    public void YamlLoader_Load_DocumentMarkers_AreOneDocument()
     {
-        // Act: load a stream whose second document is not closed
-        var failure = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load("a: 1\n---\nb: [\n"));
+        // Act: load one document with a start and an end marker
+        var root = YamlLoader.Load("---\na: 1\n...\n");
 
-        // Assert: the failure is positioned in the second document
-        Assert.True(failure.Start.Line >= 2);
+        // Assert: the document is the mapping
+        Assert.Equal("1", Assert.IsType<YamlMappingNode>(root).Children["a"].ToString());
     }
 
     /// <summary>
-    ///     Test that an empty or comment-only stream has no documents
+    ///     Test that a tag outside the YAML Core schema is an error at the tagged node
+    /// </summary>
+    [Theory]
+    [InlineData("a: !foo x\n", "!foo", 0, 3)]
+    [InlineData("a: !!timestamp 2001-01-01\n", "tag:yaml.org,2002:timestamp", 0, 3)]
+    [InlineData("a: !!binary aGk=\n", "tag:yaml.org,2002:binary", 0, 3)]
+    [InlineData("a: !!set {x}\n", "tag:yaml.org,2002:set", 0, 3)]
+    [InlineData("a: !custom\n  b: 1\n", "!custom", 0, 3)]
+    [InlineData("!!pairs\na: 1\n", "tag:yaml.org,2002:pairs", 0, 0)]
+    public void YamlLoader_Load_TagOutsideCoreSchema_ThrowsAtNode(string text, string tag, int line, int column)
+    {
+        // Act: load text with a tag that the Core schema does not define
+        var failure = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load(text));
+
+        // Assert: the error names the tag and is at the tagged node
+        Assert.Multiple(
+            () => Assert.Equal($"Encountered an unresolved tag '{tag}'", failure.Reason),
+            () => Assert.Equal(line, failure.Start.Line),
+            () => Assert.Equal(column, failure.Start.Column));
+    }
+
+    /// <summary>
+    ///     Test that a Core tag that does not match its value is an error, so a tag never converts a value
+    /// </summary>
+    [Theory]
+    [InlineData("!!int abc")]
+    [InlineData("!!int 1_000")]
+    [InlineData("!!int 0b11")]
+    [InlineData("!!int 1:30")]
+    [InlineData("!!int ''")]
+    [InlineData("!!int 1.5")]
+    [InlineData("!!bool yes")]
+    [InlineData("!!bool on")]
+    [InlineData("!!bool 'tRuE'")]
+    [InlineData("!!float 1_0.5")]
+    [InlineData("!!float abc")]
+    [InlineData("!!null x")]
+    [InlineData("!!seq x")]
+    [InlineData("!!map x")]
+    [InlineData("!!seq {a: b}")]
+    [InlineData("!!map [a]")]
+    public void YamlLoader_Load_CoreTagNotMatchingValue_ThrowsAtValue(string value)
+    {
+        // Act: load a value with a Core tag that its text does not fit
+        var failure = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load($"a: {value}\n"));
+
+        // Assert: the error says that the tag does not match, and is at the value
+        Assert.Multiple(
+            () => Assert.Contains("does not match the value", failure.Reason, StringComparison.Ordinal),
+            () => Assert.Equal(0, failure.Start.Line),
+            () => Assert.Equal(3, failure.Start.Column));
+    }
+
+    /// <summary>
+    ///     Test that a Core tag on a value that fits it is accepted and the written text is kept
+    /// </summary>
+    [Theory]
+    [InlineData("!!str 123", "123")]
+    [InlineData("!!str true", "true")]
+    [InlineData("!!str", "")]
+    [InlineData("!!int 123", "123")]
+    [InlineData("!!int 0x1F", "0x1F")]
+    [InlineData("!!int '42'", "42")]
+    [InlineData("!!bool true", "true")]
+    [InlineData("!!bool FALSE", "FALSE")]
+    [InlineData("!!float 1.5e3", "1.5e3")]
+    [InlineData("!!float 12", "12")]
+    [InlineData("!!float .inf", ".inf")]
+    [InlineData("!!null ~", "~")]
+    [InlineData("!!null", "")]
+    public void YamlLoader_Load_CoreTagMatchingValue_KeepsWrittenText(string value, string expected)
+    {
+        // Act: load a value with a Core tag that its text fits
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load($"a: {value}\n"));
+
+        // Assert: the tag did not convert the text
+        Assert.Equal(expected, root.Children["a"].ToString());
+    }
+
+    /// <summary>
+    ///     Test that a Core collection tag on a collection that fits it, and a tag on a key, are accepted
     /// </summary>
     [Fact]
-    public void YamlLoader_Load_EmptyStream_ReturnsNoDocuments()
+    public void YamlLoader_Load_CoreTagsOnCollectionsAndKeys_AreAccepted()
+    {
+        // Act: load tags that fit: a mapping, a string key, and a sequence value
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load("!!map\n!!str a: !!map\n  b: !!seq [1]\n"));
+
+        // Assert: the nodes are loaded
+        var a = Assert.IsType<YamlMappingNode>(root.Children.Single().Value);
+        Assert.IsType<YamlSequenceNode>(a.Children["b"]);
+    }
+
+    /// <summary>
+    ///     Test that an empty or comment-only stream has no document
+    /// </summary>
+    [Fact]
+    public void YamlLoader_Load_EmptyStream_ReturnsNull()
     {
         // Act / Assert: an empty text and a comment-only text hold no document
         Assert.Multiple(
-            () => Assert.Empty(YamlLoader.Load(string.Empty)),
-            () => Assert.Empty(YamlLoader.Load("# only a comment\n")));
+            () => Assert.Null(YamlLoader.Load(string.Empty)),
+            () => Assert.Null(YamlLoader.Load("# only a comment\n")));
     }
 
     /// <summary>
@@ -162,7 +258,7 @@ public class YamlLoaderTests
     {
         // Act: a quoted key repeats a plain key; a tagged key is another key
         var failure = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load("a: 1\n\"a\": 2\n"));
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(YamlLoader.Load("a: 1\n!!str a: 2\n")));
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load("a: 1\n!!str a: 2\n"));
 
         // Assert: the quoted key is a repeat, the tagged key is kept separately and is not found by the plain text
         Assert.Multiple(
@@ -212,7 +308,7 @@ public class YamlLoaderTests
         const string text = "a: &s [x, y]\nb: *s\nc: &t first\nd: &t second\ne: *t\n";
 
         // Act: load the text
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(YamlLoader.Load(text)));
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load(text));
 
         // Assert: the alias is the same node, and the later anchor wins
         Assert.Multiple(
@@ -226,16 +322,14 @@ public class YamlLoaderTests
     [Fact]
     public void YamlLoader_Load_UnknownAlias_ThrowsAtStartOfText()
     {
-        // Act: load an alias with no anchor, an alias before its anchor, and an alias to an anchor of another document
+        // Act: load an alias with no anchor, and an alias before its anchor
         var unknown = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load("a: *x\n"));
         var forward = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load("a: *x\nb: &x 1\n"));
-        var otherDocument = Assert.ThrowsAny<YamlException>(() => YamlLoader.Load("a: &x 1\n---\nb: *x\n"));
 
         // Assert: each fails with the same reason at the start of the text
         Assert.Multiple(
             () => Assert.Equal("The anchor 'x' does not exists", unknown.Reason),
             () => Assert.Equal("The anchor 'x' does not exists", forward.Reason),
-            () => Assert.Equal("The anchor 'x' does not exists", otherDocument.Reason),
             () => Assert.Equal("Line: 1, Col: 1, Idx: 0", YamlLoader.Describe(unknown.Start)));
     }
 
@@ -253,19 +347,21 @@ public class YamlLoaderTests
     }
 
     /// <summary>
-    ///     Test that a merge key is an ordinary key
+    ///     Test that a merge key is an error at the key, so it is never ignored without notice
     /// </summary>
     [Fact]
-    public void YamlLoader_Load_MergeKey_IsOrdinaryKey()
+    public void YamlLoader_Load_MergeKey_ThrowsAtKey()
     {
         // Act: load a mapping with a merge key whose value is an alias
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(YamlLoader.Load("base: &b {x: 1}\nsub:\n  <<: *b\n")));
-        var sub = Assert.IsType<YamlMappingNode>(root.Children["sub"]);
+        var failure = Assert.ThrowsAny<YamlException>(
+            () => YamlLoader.Load("base: &b {x: 1}\nsub:\n  <<: *b\n"));
+        var quoted = YamlLoader.Load("'<<': 1\n");
 
-        // Assert: the merge key is one entry, and the merged key is not copied
+        // Assert: the merge key is refused with its position; a quoted key is only text
         Assert.Multiple(
-            () => Assert.Equal(["<<"], sub.Children.Keys.Select(key => key.ToString())),
-            () => Assert.False(sub.Children.ContainsKey("x")));
+            () => Assert.Equal("Merge keys (<<) are not supported", failure.Reason),
+            () => Assert.Equal("Line: 3, Col: 3, Idx: 23", YamlLoader.Describe(failure.Start)),
+            () => Assert.Equal("1", Assert.IsType<YamlMappingNode>(quoted).Children["<<"].ToString()));
     }
 
     /// <summary>
@@ -284,7 +380,7 @@ public class YamlLoaderTests
 
         // Assert: the first loads, the second fails with a position and not with a crash
         Assert.Multiple(
-            () => Assert.IsType<YamlSequenceNode>(Assert.Single(loaded)),
+            () => Assert.IsType<YamlSequenceNode>(loaded),
             () => Assert.Contains("nesting depth", failure.Reason, StringComparison.Ordinal),
             () => Assert.Equal(0, failure.Start.Line),
             () => Assert.True(failure.Start.Column > 0));
@@ -335,7 +431,7 @@ public class YamlLoaderTests
                             "c: [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\n";
 
         // Act / Assert: the text loads
-        Assert.Single(YamlLoader.Load(text));
+        Assert.NotNull(YamlLoader.Load(text));
     }
 
     /// <summary>
@@ -392,7 +488,7 @@ public class YamlLoaderTests
     public void YamlLoader_Load_Nodes_KeepStartAndEndMarks()
     {
         // Act: load a mapping whose second entry starts on the second line
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(YamlLoader.Load("a: 1\nb: [x]\n")));
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load("a: 1\nb: [x]\n"));
         var sequence = root.Children["b"];
 
         // Assert: the marks are zero-based as SharpYaml counts them
@@ -410,7 +506,7 @@ public class YamlLoaderTests
     public void YamlNode_ToString_DescribesNodeInFlowStyle()
     {
         // Arrange: a scalar, an empty sequence and mapping, and nested collections
-        var root = Assert.IsType<YamlMappingNode>(Assert.Single(YamlLoader.Load("a: [x, {k: v}]\nb: []\nc: {}\n")));
+        var root = Assert.IsType<YamlMappingNode>(YamlLoader.Load("a: [x, {k: v}]\nb: []\nc: {}\n"));
 
         // Act / Assert: scalars are their text, collections are flow style with a space inside the brackets
         Assert.Multiple(

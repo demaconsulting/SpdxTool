@@ -101,7 +101,20 @@ Undefined tokens cause the step to fail with an error.
 Workflow files are read with the SharpYaml library. Every value is read as the text that was
 written, so `yes`, `010`, and `~` are passed to a command unchanged. Anchors and aliases may be
 used to reuse a value, but an alias must come after the anchor it names in the same YAML
-document. A key may appear only once in a mapping, and merge keys (`<<`) are ordinary keys.
+document. The file is read as strict YAML 1.2 with the Core schema, and accepts no relaxed input. The following is an
+error, reported with the workflow name and the line and column of the problem:
+
+- **A second document.** A workflow is exactly one document, so a second `---` (or a document after a `...` marker)
+  is refused where it starts. A single `---` at the top, and a closing `...`, are fine.
+- **A tag outside the Core schema.** Only `!!null`, `!!bool`, `!!int`, `!!float`, `!!str`, `!!seq`, and
+  `!!map` are allowed. A local tag such as `!foo`, and `!!timestamp`, `!!binary`, `!!set`, or `!!pairs`, are
+  refused.
+- **A Core tag that does not match its value.** A tag never converts text: `!!int abc`, `!!bool yes`,
+  `!!int 1_000`, `!!null x`, or `!!seq` on a mapping are refused. `!!str 123` and `!!int 123` are accepted and
+  the value is kept as written.
+- **A merge key.** A `<<` key is not expanded, so it is refused instead of being ignored.
+
+A key may appear only once in a mapping.
 
 A workflow is read within fixed limits: nesting of more than 64 levels of mappings and sequences,
 and aliases that expand to more than 100,000 nodes, are reported as errors with their position.

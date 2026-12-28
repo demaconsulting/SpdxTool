@@ -39,9 +39,9 @@ whose loader has no limit on alias expansion) are not consumed. The integration 
 
 1. `Parser.CreateParser(reader, 64)` is called with a `StringReader` over the workflow content, so that the
    nesting limit is stated explicitly rather than inherited from the defaults of the library.
-2. `YamlLoader` reads the events of every document of the stream and builds one tree of scalar, sequence, and
-   mapping nodes for each. An alias becomes the node of its anchor, so aliases are never copied.
-3. `RunWorkflow` casts the root node of the first document to a mapping node to access the workflow-level
+2. `YamlLoader` reads the events of the stream, as strict YAML 1.2 with the Core schema, and builds one tree of
+   scalar, sequence, and mapping nodes. An alias becomes the node of its anchor, so aliases are never copied.
+3. `RunWorkflow` casts the root node of the document to a mapping node to access the workflow-level
    `parameters` and `steps`, and every command reads its inputs from the mapping node of its step.
 
 The behaviors of the library that this design relies on are the following.
@@ -59,11 +59,15 @@ The behaviors of the library that this design relies on are the following.
 - **Repeated keys are the reader's check.** The parser reports a repeated key as ordinary events, so `YamlLoader`
   refuses it with the position of the repeated key. Keys compare by tag and text, so `a` and `'a'` are the same
   key and a key with an explicit tag is not.
-- **Every document is read.** The parser reports a `DocumentStart` for each document, so `YamlLoader` reads the
-  whole stream; the first document is used by `RunWorkflow` and a defect in a later document is reported.
+- **A workflow is one document.** The parser reports a `DocumentStart` for each document, and the tree loader of
+  the library would use the first and ignore the rest. `YamlLoader` refuses a second `DocumentStart` where it
+  starts, with the reason of the parser, `Expected 'StreamEnd', got 'DocumentStart'`.
+- **Tags are checked, never applied.** The parser reports the resolved tag of a node. `YamlLoader` refuses a tag
+  outside the Core schema (`Encountered an unresolved tag '<tag>'`) and a Core tag that does not fit its node
+  (`The tag '<tag>' does not match the value`), so a tag never converts a value.
 - **Raw scalar text.** Every scalar is text, whatever its style, so `~`, `null`, `yes`, and `010` keep their
   spelling and each step reads its inputs exactly as written.
-- **Merge keys.** `<<` is an ordinary key, as it was before.
+- **Merge keys.** `<<` is not expanded, so `YamlLoader` refuses a plain `<<` key rather than ignore it.
 - **Zero-based marks.** SharpYaml counts lines and columns from zero. `YamlLoader` converts a mark to the
   one-based line and column of the workflow diagnostics (`Line: L, Col: C, Idx: I`) in one place.
 

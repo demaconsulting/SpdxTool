@@ -18,20 +18,22 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Text.RegularExpressions;
 using SharpYaml;
 using SharpYaml.Events;
 
 namespace DemaConsulting.SpdxTool.Utility;
 
 /// <summary>
-///     Loads every document of a YAML text into a tree of <see cref="YamlNode"/> objects, within fixed limits.
+///     Loads the document of a YAML text into a tree of <see cref="YamlNode"/> objects, within fixed limits.
 /// </summary>
 /// <remarks>
 ///     <para>
 ///         The loader reads the parsing events of SharpYaml forward, one at a time, and builds its own tree of
 ///         scalar, sequence and mapping nodes: the raw text of each scalar, its tag, its anchor and its marks.
 ///         Workflow files are therefore read as the text the author wrote, with no type resolution, and the
-///         commands read their inputs by the node API they have always used.
+///         commands read their inputs by the node API they have always used. The text is read as strict YAML 1.2
+///         with the Core schema and is never relaxed or pre-processed.
 ///     </para>
 ///     <para>
 ///         The recursion is bounded by a nesting limit of <see cref="MaxNestingDepth"/> levels (a deeper document
@@ -43,11 +45,13 @@ namespace DemaConsulting.SpdxTool.Utility;
 ///     <para>
 ///         An alias becomes the node of its anchor, so aliases are never copied; an anchor is defined once its
 ///         node is complete, so an alias can never refer to a node that contains it, and anchors belong to one
-///         document. A key repeated in one mapping fails the load at the repeated key. Merge keys (<c>&lt;&lt;</c>)
-///         are ordinary keys. Every document of the stream is read, so a defect in a later document fails the load.
+///         document. A key repeated in one mapping fails the load at the repeated key, and so does a merge key
+///         (<c>&lt;&lt;</c>), which is not expanded and must never be ignored without notice. A workflow is exactly
+///         one document: a second document fails the load where it starts. A tag must be in the Core schema and
+///         must fit the node that carries it, so a tag never converts a value.
 ///     </para>
 /// </remarks>
-internal static class YamlLoader
+internal static partial class YamlLoader
 {
     /// <summary>
     ///     The fixed nesting limit, in levels of mappings and sequences.
@@ -60,7 +64,26 @@ internal static class YamlLoader
     internal const long MaxAliasExpansion = 100_000;
 
     /// <summary>
-    ///     Loads every document of the text.
+    ///     The reason given for a second document, in the words that the parser itself uses.
+    /// </summary>
+    private const string SecondDocumentReason = "Expected 'StreamEnd', got 'DocumentStart'";
+
+    /// <summary>
+    ///     The tags of the YAML Core schema (<c>!!str</c> and its siblings), the only tags a workflow may carry.
+    /// </summary>
+    private static readonly HashSet<string> CoreTags = new(StringComparer.Ordinal)
+    {
+        "tag:yaml.org,2002:null",
+        "tag:yaml.org,2002:bool",
+        "tag:yaml.org,2002:int",
+        "tag:yaml.org,2002:float",
+        "tag:yaml.org,2002:str",
+        "tag:yaml.org,2002:seq",
+        "tag:yaml.org,2002:map",
+    };
+
+    /// <summary>
+    ///     Loads the document of the text.
     /// </summary>
     /// <remarks>
     ///     The text is parsed as a string, never as a stream, so that a byte that cannot be decoded has already
@@ -68,16 +91,18 @@ internal static class YamlLoader
     /// </remarks>
     /// <param name="text">The YAML text.</param>
     /// <returns>
-    ///     The root nodes of the documents, in order; empty for an empty or comment-only stream. A document that
-    ///     holds only a marker (<c>---</c>) has an empty scalar as its root.
+    ///     The root node of the document; null for an empty or comment-only stream. A document that holds only a
+    ///     marker (<c>---</c>) has an empty scalar as its root.
     /// </returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="text"/> is null.</exception>
     /// <exception cref="YamlException">
-    ///     Thrown when the text is not valid YAML, is nested beyond <see cref="MaxNestingDepth"/> levels, expands
-    ///     aliases beyond <see cref="MaxAliasExpansion"/> nodes, repeats a key within one mapping, or uses an alias
-    ///     with no anchor before it; the exception carries the position of the problem.
+    ///     Thrown when the text is not valid YAML, holds more than one document, is nested beyond
+    ///     <see cref="MaxNestingDepth"/> levels, expands aliases beyond <see cref="MaxAliasExpansion"/> nodes,
+    ///     repeats a key within one mapping, uses a merge key, uses an alias with no anchor before it, or carries a
+    ///     tag outside the YAML Core schema or a Core tag that does not match its value; the exception carries the
+    ///     position of the problem.
     /// </exception>
-    internal static List<YamlNode> Load(string text)
+    internal static YamlNode? Load(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -110,7 +135,86 @@ internal static class YamlLoader
     }
 
     /// <summary>
-    ///     Builds the tree of every document of a text from the parsing events, within the fixed limits.
+    ///     Checks that the tag of a node is in the YAML Core schema and fits the node.
+    /// </summary>
+    /// <remarks>
+    ///     A tag never converts a value: <c>!!int</c>, <c>!!bool</c>, <c>!!float</c>, and <c>!!null</c> are accepted
+    ///     only on a scalar that the Core schema reads as that type (the text of the value is kept as written, as
+    ///     for an untagged scalar), <c>!!seq</c> only on a sequence, <c>!!map</c> only on a mapping, and
+    ///     <c>!!str</c> on any scalar. Any other tag is refused.
+    /// </remarks>
+    /// <param name="tag">The resolved tag. Must not be null or empty.</param>
+    /// <param name="node">The node that carries the tag. Must not be null.</param>
+    /// <exception cref="YamlException">Thrown when the tag is not allowed on the node.</exception>
+    private static void CheckTag(string tag, NodeEvent node)
+    {
+        if (!CoreTags.Contains(tag))
+        {
+            throw new YamlException(node.Start, node.End, $"Encountered an unresolved tag '{tag}'");
+        }
+
+        var fits = node switch
+        {
+            Scalar scalar => ScalarFitsTag(tag, scalar.Value ?? string.Empty),
+            MappingStart => tag == "tag:yaml.org,2002:map",
+            SequenceStart => tag == "tag:yaml.org,2002:seq",
+            _ => true,
+        };
+
+        if (!fits)
+        {
+            throw new YamlException(node.Start, node.End, $"The tag '{tag}' does not match the value");
+        }
+    }
+
+    /// <summary>
+    ///     Tells whether the text of a scalar is a value of the type that a Core tag names.
+    /// </summary>
+    /// <remarks>
+    ///     The patterns are those of the Core schema of YAML 1.2. A float may be written as an integer.
+    /// </remarks>
+    /// <param name="tag">The Core tag.</param>
+    /// <param name="text">The text of the scalar.</param>
+    /// <returns><see langword="true"/> when the tag fits the text.</returns>
+    private static bool ScalarFitsTag(string tag, string text) =>
+        tag switch
+        {
+            "tag:yaml.org,2002:str" => true,
+            "tag:yaml.org,2002:null" => CoreNullRegex().IsMatch(text),
+            "tag:yaml.org,2002:bool" => CoreBoolRegex().IsMatch(text),
+            "tag:yaml.org,2002:int" => CoreIntRegex().IsMatch(text),
+            "tag:yaml.org,2002:float" => CoreFloatRegex().IsMatch(text),
+            _ => false,
+        };
+
+    /// <summary>
+    ///     The Core schema text of a null.
+    /// </summary>
+    [GeneratedRegex(@"^(|~|null|Null|NULL)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreNullRegex();
+
+    /// <summary>
+    ///     The Core schema text of a boolean.
+    /// </summary>
+    [GeneratedRegex(@"^(true|True|TRUE|false|False|FALSE)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreBoolRegex();
+
+    /// <summary>
+    ///     The Core schema text of an integer: decimal, octal (<c>0o</c>), or hexadecimal (<c>0x</c>).
+    /// </summary>
+    [GeneratedRegex(@"^([-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreIntRegex();
+
+    /// <summary>
+    ///     The Core schema text of a float, including infinity and not-a-number.
+    /// </summary>
+    [GeneratedRegex(
+        @"^([-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN))\z",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex CoreFloatRegex();
+
+    /// <summary>
+    ///     Builds the tree of the document of a text from the parsing events, within the fixed limits.
     /// </summary>
     /// <param name="parser">The event parser, before its first event.</param>
     private sealed class TreeBuilder(IParser parser)
@@ -127,25 +231,31 @@ internal static class YamlLoader
         private long _expanded;
 
         /// <summary>
-        ///     Reads the whole stream and returns the root of every document.
+        ///     Reads the whole stream and returns the root of its document.
         /// </summary>
-        /// <returns>The root nodes of the documents, in order.</returns>
+        /// <returns>The root node of the document; null when the stream holds none.</returns>
         /// <exception cref="YamlException">Thrown for a defect of the text.</exception>
-        public List<YamlNode> Read()
+        public YamlNode? Read()
         {
-            var roots = new List<YamlNode>();
+            YamlNode? root = null;
 
             // The stream start, then each document until the end of the stream
             parser.MoveNext();
-            while (parser.MoveNext() && parser.Current is DocumentStart)
+            while (parser.MoveNext() && parser.Current is DocumentStart start)
             {
+                // Only one document is allowed
+                if (root != null)
+                {
+                    throw new YamlException(start.Start, start.End, SecondDocumentReason);
+                }
+
                 _anchors.Clear();
                 _expanded = 0;
                 parser.MoveNext();
-                roots.Add(BuildNode(out _));
+                root = BuildNode(out _);
             }
 
-            return roots;
+            return root;
         }
 
         /// <summary>
@@ -156,6 +266,12 @@ internal static class YamlLoader
         /// <exception cref="YamlException">Thrown for a defect of the text.</exception>
         private YamlNode BuildNode(out long size)
         {
+            // A tag must be in the Core schema and must fit the node that carries it
+            if (parser.Current is NodeEvent { Tag: { Length: > 0 } tag } tagged)
+            {
+                CheckTag(tag, tagged);
+            }
+
             switch (parser.Current)
             {
                 case Scalar scalar:
@@ -194,6 +310,13 @@ internal static class YamlLoader
                     parser.MoveNext();
                     while (parser.Current is not MappingEnd)
                     {
+                        // A merge key is not expanded, so it is refused rather than ignored
+                        if (parser.Current is Scalar { Value: "<<", Style: ScalarStyle.Plain, Tag: null or "" } mergeKey)
+                        {
+                            throw new YamlException(mergeKey.Start, mergeKey.End,
+                                "Merge keys (<<) are not supported");
+                        }
+
                         var key = BuildNode(out var keySize);
                         var value = BuildNode(out var valueSize);
                         if (!mappingNode.Children.TryAdd(key, value))
