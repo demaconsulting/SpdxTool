@@ -4,11 +4,11 @@
 
 SharpYaml is verified by two kinds of evidence. The integration tests exercise the RunWorkflow command with YAML
 workflow files through the `YamlLoader` unit, and confirm that the library correctly parses workflows and that
-errors carry location information. The pin tests in `test/DemaConsulting.SpdxTool.Tests/Ots/SharpYamlTests.cs`
+errors carry location information. The tests in `test/DemaConsulting.SpdxTool.Tests/Ots/SharpYamlTests.cs`
 drive the public event API of the package directly and record the behaviors that the loader builds on and that its
 own tests cannot show on their own (the event stream, the alias event that is not a node event, the nesting limit,
 the character set, and the reason and mark of a failure), so that a SharpYaml upgrade that changes one of them
-fails there first. The pin tests use only the public event API and never the unbounded model loader of the
+fails there first. These tests use only the public event API and never the unbounded model loader of the
 package.
 
 The SelfTest subsystem provides additional end-to-end coverage: the `--validate` flag exercises all registered
@@ -16,7 +16,7 @@ commands, many of which read YAML workflow steps, confirming that SharpYaml func
 tool environment. The self-validation test `SpdxTool_SelfTest_ValidateFlag_Succeeds` covers this scenario.
 
 No vendor test results or third-party compliance reports are required; sufficient coverage is provided by the
-integration tests, the pin tests, and the self-validation suite described above.
+integration tests, the SharpYaml behavior tests, and the self-validation suite described above.
 
 ### Test Scenarios
 
@@ -52,9 +52,9 @@ the character. This scenario is tested by `SharpYaml_Parser_ControlCharacter_IsR
 step input and the YAML loader does for the defects it finds itself (a repeated key, an alias without an anchor),
 keeps both. This scenario is tested by `SharpYaml_YamlException_CreatedWithMarkAndReason_KeepsBoth`.
 
-**Reviewed Version**: Verifies that the assembly is the exact version that was reviewed. This test protects the
-pin of the package and is not evidence for a behavior of the library; it is
-`SharpYaml_Assembly_IsTheReviewedVersion`.
+**Expected Package**: Verifies that the assembly is the SharpYaml package, whichever version the build resolves. This
+test ties nothing to one version and is not evidence for a behavior of the library; it is
+`SharpYaml_Assembly_IsTheExpectedPackage`.
 
 ### Requirements Coverage
 
