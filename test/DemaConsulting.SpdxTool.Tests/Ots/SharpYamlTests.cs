@@ -29,9 +29,10 @@ namespace DemaConsulting.SpdxTool.Tests.Ots;
 /// </summary>
 /// <remarks>
 ///     SharpYaml is a runtime OTS item. The tests of the workflow commands show it working through the YAML
-///     loader; these tests pin, directly against the library, the behaviors that the loader builds on (the event
+///     loader; these tests record, directly against the library, the behaviors that the loader builds on (the event
 ///     stream with raw scalar text, tags, anchors, aliases, and zero-based marks; the nesting limit; the character
-///     set; the error reason and mark), so that a SharpYaml upgrade that changes one of them fails here first.
+///     set; the error reason and mark), so that a SharpYaml upgrade that changes one of them fails here first,
+///     whichever version the build resolves.
 ///     They use only the public event API of the package and never its unbounded model loader.
 /// </remarks>
 public class SharpYamlTests
