@@ -62,10 +62,7 @@
     <PackageReference Include="DemaConsulting.SpdxModel" Version="3.0.3" />
     <PackageReference Include="DemaConsulting.NuGet.Caching" Version="2.0.3" />
     <PackageReference Include="DemaConsulting.TestResults" Version="1.11.1" />
-    <!-- SharpYaml 3.x changes behavior between minor releases (nesting limit, merge keys, flow indentation): the
-         reference is an exact pin and is bumped deliberately, in the same change as its OTS requirements, design,
-         and verification evidence. -->
-    <PackageReference Include="SharpYaml" Version="[3.19.1]" />
+    <PackageReference Include="SharpYaml" Version="3.19.1" />
   </ItemGroup>
 
   <!-- Build Tool Dependencies -->
